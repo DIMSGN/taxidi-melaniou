@@ -1,168 +1,179 @@
-// Μελάνι στο νερό: ο επισκέπτης γράφει, το μελάνι κυλά στη βάρκα και ξαναγράφεται στο πανί.
-// Δύο στρώματα: η γραμμή του χεριού, που μένει ευανάγνωστη, και ο καπνός της, που είναι προσομοίωση ρευστού (WebGL2).
+// Μελάνι από κλωστές: κάθε κίνηση του χεριού γίνεται μεταξένια δέσμη που την παρασύρει το νερό.
+// Το νερό (πλέγμα) και οι κλωστές υπολογίζονται στη CPU, η εικόνα βγαίνει με WebGL2.
 (()=>{
-const VS=`#version 300 es
-in vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}`;
-const H=`#version 300 es
-precision highp float;precision highp sampler2D;in vec2 v;out vec4 o;`;
-const FS={
-adv:H+`uniform sampler2D q,u;uniform vec2 sz;uniform float dt,k;void main(){o=texture(q,v-dt*texture(u,v).xy/sz)*k;}`,
-force:H+`uniform sampler2D q,d;uniform vec2 sz,px,hull;uniform float dt,pull,t;
-float w(vec2 x){return texture(q,x+vec2(px.x,0)).y-texture(q,x-vec2(px.x,0)).y-texture(q,x+vec2(0,px.y)).x+texture(q,x-vec2(0,px.y)).x;}
-void main(){vec2 u=texture(q,v).xy;float c=w(v);
-vec2 g=vec2(abs(w(v+vec2(px.x,0)))-abs(w(v-vec2(px.x,0))),abs(w(v+vec2(0,px.y)))-abs(w(v-vec2(0,px.y))));g/=length(g)+1.;
-u+=dt*1.6*vec2(g.y,-g.x)*c;vec3 m=texture(d,v).rgb;float s=min(m.r+m.g+m.b,1.6);u.y+=dt*46.*s*(1.-pull);
-vec2 x=v*sz;u+=dt*5.*vec2(sin(x.y*.021+t*.5),cos(x.x*.017-t*.4));
-vec2 h=hull-x;float l=length(h);u+=pull*dt*h/(l+30.)*900.;u*=1.-dt*(.55+pull*1.2);
-float edge=smoothstep(0.,.03,v.x)*smoothstep(1.,.97,v.x)*smoothstep(1.,.96,v.y);o=vec4(u*edge,0,1);}`,
-div:H+`uniform sampler2D q;uniform vec2 px;void main(){o=vec4(.5*(texture(q,v+vec2(px.x,0)).x-texture(q,v-vec2(px.x,0)).x+texture(q,v+vec2(0,px.y)).y-texture(q,v-vec2(0,px.y)).y));}`,
-prs:H+`uniform sampler2D q,d;uniform vec2 px;void main(){o=vec4((texture(q,v+vec2(px.x,0)).x+texture(q,v-vec2(px.x,0)).x+texture(q,v+vec2(0,px.y)).x+texture(q,v-vec2(0,px.y)).x-texture(d,v).x)*.25);}`,
-grd:H+`uniform sampler2D q,d;uniform vec2 px;void main(){vec2 u=texture(q,v).xy-.5*vec2(texture(d,v+vec2(px.x,0)).x-texture(d,v-vec2(px.x,0)).x,texture(d,v+vec2(0,px.y)).x-texture(d,v-vec2(0,px.y)).x);o=vec4(u,0,1);}`,
-sink:H+`uniform sampler2D q,u;uniform vec2 sz,hull;uniform float dt,m,pull,top;void main(){vec2 x=v*sz;float k=m*(1.-pull*exp(-pow(length(x-hull)/26.,2.))*.35)*mix(.6,1.,smoothstep(top-6.,top+4.,x.y));o=texture(q,v-dt*texture(u,v).xy/sz)*k;}`,
-out:H+`uniform sampler2D d,c;uniform vec2 sz,cp;uniform float top,t;
-float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y)*2.-1.;}
-vec3 pig(vec3 m){float s=m.r+m.g+m.b+1e-4;return(m.r*vec3(.30,.38,.90)+m.g*vec3(.90,.43,.35)+m.b*vec3(.80,.60,.32))/s;}
-void main(){vec2 u=vec2(v.x,1.-v.y),e=1.6/sz;
-vec3 m=texture(d,u).rgb;float s=m.r+m.g+m.b;
-vec2 g=vec2(dot(texture(d,u+vec2(e.x,0)).rgb-texture(d,u-vec2(e.x,0)).rgb,vec3(1)),dot(texture(d,u+vec2(0,e.y)).rgb-texture(d,u-vec2(0,e.y)).rgb,vec3(1)));
-vec3 li=normalize(vec3(-.45,-.62,.62));float L=clamp(dot(normalize(vec3(-g*2.2,.8)),li),0.,1.),rim=min(1.,length(g)*2.4);
-float a=(1.-exp(-s*2.1))*smoothstep(.004,.07,s);
-vec3 col=pig(m)*(.50+.62*L+.30*rim);
-// η γραμμή: το περίγραμμά της τρέμει λίγο και μέσα της έχει νήματα, όπως το μελάνι του φιλμ
-vec2 x=u*sz;vec2 j=vec2(n2(x*.035+t*.22),n2(x*.035+9.-t*.18))*2.2;vec4 k=texture(c,u+j/sz);float h=k.a;
-vec2 y=1.4*cp;vec2 q=vec2(texture(c,u+j/sz+vec2(y.x,0)).a-texture(c,u+j/sz-vec2(y.x,0)).a,texture(c,u+j/sz+vec2(0,y.y)).a-texture(c,u+j/sz-vec2(0,y.y)).a);
-float L2=clamp(dot(normalize(vec3(-q*.8,.8)),li),0.,1.),fb=n2(x*.045+vec2(t*.12,-t*.3));
-float ca=smoothstep(.0,.75,h)*(.84+.14*fb);vec3 cc=pig(k.rgb)*(.52+.50*L2+.10*fb)*(1.+.16*(1.-smoothstep(.2,.9,h)));
-vec3 z=mix(col*a,cc,ca);float A=a+(1.-a)*ca;
-float w=smoothstep(top-5.,top+5.,u.y*sz.y);o=vec4(z,A)*w;}`};
-const SV=`#version 300 es
-in vec2 p;in vec4 A;in vec3 B;uniform vec2 sz;out vec2 x;flat out vec4 a;void main(){x=p*2.6;a=A;gl_Position=vec4((B.xy+x*B.z)/sz*2.-1.,0,1);}`,SF=`#version 300 es
-precision highp float;in vec2 x;flat in vec4 a;out vec4 o;void main(){o=a*exp(-dot(x,x));}`;
-const CV=`#version 300 es
-in vec2 p;in vec4 A,B;in vec2 C;uniform vec2 sz;out vec2 x;flat out vec4 a,b;flat out vec2 c;
-void main(){vec2 d=B.xy-A.xy;float l=length(d);d=l>1e-3?d/l:vec2(1,0);float r=max(A.z,B.z)+1.5;vec2 n=vec2(-d.y,d.x);
-x=(p.x<0.?A.xy-d*r:B.xy+d*r)+n*p.y*r;a=A;b=B;c=C;gl_Position=vec4(x/sz*2.-1.,0,1);}`;
-const CF=`#version 300 es
-precision highp float;in vec2 x;flat in vec4 a,b;flat in vec2 c;out vec4 o;
-void main(){vec2 d=b.xy-a.xy;float t=clamp(dot(x-a.xy,d)/(dot(d,d)+1e-4),0.,1.),r=max(mix(a.z,b.z,t),.35),q=length(x-a.xy-d*t)/(r+.6);if(q>=1.)discard;
-float h=(1.-q*q)*min(1.,r/.9),u=mix(a.w,b.w,t);vec3 m=vec3(1.-smoothstep(.28,.72,u),smoothstep(.28,.72,u),0);m.b=c.x*.6;o=vec4(m*h,h);}`;
+const HD=`#version 300 es
+precision highp float;`;
+const LV=HD+`in vec2 p;in vec4 A;in vec3 C;uniform vec2 sz;uniform float wd;out float q;flat out vec4 c;
+void main(){vec2 d=A.zw-A.xy;float l=length(d);d=l>1e-3?d/l:vec2(1,0);vec2 n=vec2(-d.y,d.x);float r=wd;vec2 x=(p.x<0.?A.xy-d*r*.35:A.zw+d*r*.35)+n*p.y*r;q=p.y;
+float u=C.y;c=vec4(1.-smoothstep(0.,1.,u),smoothstep(0.,1.,u),0,0)*C.x;if(C.z>.5)c=vec4(0,0,C.x,0);gl_Position=vec4(x.x/sz.x*2.-1.,1.-x.y/sz.y*2.,0,1);}`;
+const LF=HD+`in float q;flat in vec4 c;out vec4 o;void main(){float k=1.-q*q;o=c*k*k;}`;
+const DV=HD+`in vec2 p;in vec4 A;uniform vec2 sz;uniform float dp;out float a;void main(){a=A.w;gl_PointSize=A.z*dp*3.;gl_Position=vec4(A.x/sz.x*2.-1.,1.-A.y/sz.y*2.,0,1);}`;
+const DF=HD+`in float a;out vec4 o;void main(){vec2 x=gl_PointCoord*2.-1.;float r=dot(x,x);float k=exp(-r*9.)+.16*exp(-r*2.6)*(1.-r);if(r>1.)discard;o=vec4(vec3(1.,.77,.38)*k*a,k*a*.6);}`;
+const QV=HD+`in vec2 p;out vec2 v;void main(){v=p*.5+.5;gl_Position=vec4(p,0,1);}`;
+const BF=HD+`in vec2 v;uniform sampler2D t;uniform vec2 d;out vec4 o;void main(){o=texture(t,v)*.227+(texture(t,v+d*1.385)+texture(t,v-d*1.385))*.316+(texture(t,v+d*3.231)+texture(t,v-d*3.231))*.0703;}`;
+const OF=HD+`in vec2 v;uniform sampler2D f,b;uniform vec2 sz,e;uniform float top;out vec4 o;
+vec3 pig(vec3 m){return(m.r*vec3(.235,.335,.92)+m.g*vec3(.97,.40,.29)+m.b*vec3(.98,.70,.28))/(m.r+m.g+m.b+1e-4);}
+float S(vec2 u){vec3 m=texture(b,u).rgb;return m.r+m.g+m.b;}
+void main(){vec3 m=texture(b,v).rgb,h=texture(f,v).rgb;float s=m.r+m.g+m.b,t=h.r+h.g+h.b;
+vec2 g=vec2(S(v+vec2(e.x,0))-S(v-vec2(e.x,0)),S(v+vec2(0,e.y))-S(v-vec2(0,e.y)));
+vec3 n=normalize(vec3(-g*1.5,.55));float L=clamp(dot(n,normalize(vec3(-.42,.66,.62))),0.,1.);
+// σώμα: βελούδινο, φωτισμένο από πάνω· νήματα: λεπτές φωτεινές γραμμές μέσα και γύρω του
+float a=(1.-exp(-max(0.,s-.35)*.34))*.88;vec3 body=pig(m)*(.26+.78*L);
+float ta=1.-exp(-t*.80);vec3 th=pig(h)*(.66+.42*L)+vec3(.08,.07,.08)*smoothstep(1.,4.,t);
+vec3 c=mix(body*a,th,ta*.86);float A=a+(1.-a)*ta*.86;
+float w=smoothstep(top+5.,top-5.,(1.-v.y)*-sz.y+2.*top);w=smoothstep(top-4.,top+6.,(1.-v.y)*sz.y);o=vec4(c,A)*w;}`;
 
 window.InkWater=function(cv,geo){
  const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'high-performance'});
  if(!gl||!gl.getExtension('EXT_color_buffer_float')&&!gl.getExtension('EXT_color_buffer_half_float'))return null;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x};
- const prog=(a,b)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,a));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,b));gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const k=gl.getActiveUniform(p,i).name;u[k]=gl.getUniformLocation(p,k)}return{p,u}};
- const P={};let core,spl;try{for(const k in FS)P[k]=prog(VS,FS[k]);core=prog(CV,CF);spl=prog(SV,SF)}catch(e){console.warn(e);return null}
- const quad=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
- const va=gl.createVertexArray(),vb=gl.createVertexArray(),ib=gl.createBuffer(),vs=gl.createVertexArray(),sb=gl.createBuffer();
- for(const v of[va,vb,vs]){gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)}
- gl.bindVertexArray(vb); gl.bindBuffer(gl.ARRAY_BUFFER,ib);[['A',4,0],['B',4,16],['C',2,32]].forEach(([n,c,o])=>{const l=gl.getAttribLocation(core.p,n);if(l<0)return;gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,gl.FLOAT,false,40,o);gl.vertexAttribDivisor(l,1)});
- gl.bindVertexArray(vs);gl.bindBuffer(gl.ARRAY_BUFFER,sb);[['A',4,0],['B',3,16]].forEach(([n,c,o])=>{const l=gl.getAttribLocation(spl.p,n);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,c,gl.FLOAT,false,28,o);gl.vertexAttribDivisor(l,1)});
- const tex=(w,h)=>{const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);
-  for(const[k,x]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,x);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);return{t,f,w,h}};
- const pair=(w,h)=>({a:tex(w,h),b:tex(w,h),swap(){const x=this.a;this.a=this.b;this.b=x}});
- let W,Hh,vel,dye,prs,dv,ct,G,Q=1,ft=0,fn=0;
- const free=x=>{if(!x)return;for(const q of x.a?[x.a,x.b]:[x]){gl.deleteTexture(q.t);gl.deleteFramebuffer(q.f)}};
- function size(){
-  G=geo();const w=G.w,h=G.h;if(w===W&&h===Hh)return;
-  // Όταν αλλάζει το παράθυρο, οι γραμμές μένουν στην ίδια θέση ως προς τη βάρκα.
-  if(size.g&&S.length){const o=size.g,k=G.img/o.img;for(const s of S)for(const q of s.p){q.x=G.hx+(q.x-o.hx)*k;q.y=G.hy+(q.y-o.hy)*k}}
-  size.g=G;W=w;Hh=h;const d=Math.min(devicePixelRatio||1,2,Math.sqrt(3.6e6/(w*h)))*Q;cv.width=Math.round(w*d);cv.height=Math.round(h*d);
-  [vel,dye,prs,dv,ct].forEach(free);const n=Math.sqrt(38000/(w*h)),m=Math.min(1,Math.sqrt(6e5*Q/(w*h)));
-  vel=pair(Math.round(w*n),Math.round(h*n));prs=pair(vel.a.w,vel.a.h);dv=tex(vel.a.w,vel.a.h);dye=pair(Math.round(w*m),Math.round(h*m));ct=tex(cv.width,cv.height)}
- function run(k,dst,un){const{p,u}=P[k];gl.useProgram(p);let i=0;for(const n in un){const x=un[n];if(x&&x.t){gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x.t);gl.uniform1i(u[n],i++)}else if(typeof x==='number')gl.uniform1f(u[n],x);else gl['uniform'+x.length+'fv'](u[n],x)}
-  gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.f:null);gl.viewport(0,0,dst?dst.w:cv.width,dst?dst.h:cv.height);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
- const Qd=[],Qv=[],splat=(f,x,y,r,a)=>(f===vel?Qv:Qd).push(...a,x,y,r);
- const flush=(f,Q)=>{if(!Q.length)return;gl.useProgram(spl.p);gl.uniform2f(spl.u.sz,W,Hh);gl.bindFramebuffer(gl.FRAMEBUFFER,f.a.f);gl.viewport(0,0,f.a.w,f.a.h);gl.bindVertexArray(vs);gl.bindBuffer(gl.ARRAY_BUFFER,sb);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(Q),gl.DYNAMIC_DRAW);gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,Q.length/7);gl.disable(gl.BLEND);gl.bindVertexArray(va);Q.length=0};
- const S=[];let cur=null,pull=0,leave=null,raf=0,last=0,T=0,dead=false,quiet=0;
- const rad=()=>Math.max(3,Math.min(5.2,G.img*.0031));
- function begin(x,y,demo){cur={p:[],L:0,demo,seed:Math.random()*9,at:T};S.push(cur);add(x,y);return cur}
- function add(x,y,s=cur){if(!s)return;y=Math.max(y,G.top+8);const q=s.p[s.p.length-1];
-  if(q){const d=Math.hypot(x-q.x,y-q.y);if(d<2.2)return;
-   const n=Math.ceil(d/7);for(let i=1;i<=n;i++){const X=q.x+(x-q.x)*i/n,Y=q.y+(y-q.y)*i/n;s.L+=d/n;s.p.push({x:X,y:Y,s:s.L,t:T,a:Math.atan2(-(y-q.y),x-q.x)})}
-   s.push=[(x-q.x)*2.2,(y-q.y)*2.2]}
-  else s.p.push({x,y,s:0,t:T,a:1})}
- // Η πένα: λεπτά ανεβάσματα, γεμάτα κατεβάσματα, μυτερές άκρες.
- function shape(s){const p=s.p,n=p.length;if(s.n===n&&s.done===s.wd)return;for(let i=0;i<n;i++){const e=s===cur?1e9:s.L-p[i].s;p[i].w=(.5+.5*Math.abs(Math.sin(p[i].a-.49)))*Math.min(1,(p[i].s+5)/22,(e+3)/34)}
-  if(s.L<8)p.forEach(q=>q.w=1.25);
-  for(let k=0;k<3;k++){let a=p[0].w;for(let i=1;i<n-1;i++){const b=p[i].w;p[i].w=(a+2*b+p[i+1].w)/4;a=b}}
-  s.n=n;s.wd=s.done}
- const hue=(s,l)=>.5+.5*Math.sin(l/95+s.seed);
- const wob=(q,s)=>{const a=q.x*.011+T*.55+s.seed,b=q.y*.013-T*.47;return[Math.sin(a+b*.7)*1.5+Math.sin(q.y*.05+T*.9)*.5,Math.cos(b-a*.6)*1.8]};
- let buf=new Float32Array(40000);
- function lines(){
-  let n=0;const R=rad(),put=(x,y,r,u,X,Y,q,U,g)=>{if((n+1)*10>buf.length){const b=new Float32Array(buf.length*2);b.set(buf);buf=b}buf.set([x,y,r,u,X,Y,q,U,g,0],n*10);n++};
-  for(const s of S){if(!s.p.length)continue;shape(s);const p=s.p,d=s.d||0,c=s.con;let P0=null;
-   for(let i=0;i<p.length;i++){const q=p[i],w=wob(q,s),age=T-q.t;let r=R*q.w*(1+.95*Math.exp(-age*3.2)),x,y;
-    if(!d){x=q.x+w[0];y=q.y+w[1]}
-    else{let l=q.s-d;if(l>=0){let j=i;while(j>0&&p[j].s>l)j--;const a=p[j],b=p[Math.min(j+1,p.length-1)],k=b.s>a.s?(l-a.s)/(b.s-a.s):0;x=a.x+(b.x-a.x)*k+w[0];y=a.y+(b.y-a.y)*k+w[1]}
-     else{const t=-l/c.L;if(t>=1){P0=null;continue}const m=1-t;x=m*m*m*c.x0+3*m*m*t*c.x1+3*m*t*t*c.x2+t*t*t*c.x3+w[0]*m;y=m*m*m*c.y0+3*m*m*t*c.y1+3*m*t*t*c.y2+t*t*t*c.y3+w[1]*m;r*=1-.35*t}}
-    const C=[x,y,r,hue(s,q.s)];if(P0)put(...P0,...C,0);else if(p.length===1)put(...C,x+.1,y,r,C[3],0);P0=C}
-  }
-  gl.bindFramebuffer(gl.FRAMEBUFFER,ct.f);gl.viewport(0,0,ct.w,ct.h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-  if(n){gl.useProgram(core.p);gl.uniform2f(core.u.sz,W,Hh);gl.bindVertexArray(vb);gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferData(gl.ARRAY_BUFFER,buf.subarray(0,n*10),gl.DYNAMIC_DRAW);gl.enable(gl.BLEND);gl.blendEquation(gl.MAX);gl.blendFunc(gl.ONE,gl.ONE);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n);gl.disable(gl.BLEND);gl.bindVertexArray(va)}
+ const prog=(a,b)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,a));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,b));['p','A','C'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const k=gl.getActiveUniform(p,i).name;u[k]=gl.getUniformLocation(p,k)}return{p,u}};
+ let PL,PD,PB,PO;try{PL=prog(LV,LF);PD=prog(DV,DF);PB=prog(QV,BF);PO=prog(QV,OF)}catch(e){console.warn(e);return null}
+ const quad=gl.createBuffer(),lb=gl.createBuffer(),db=gl.createBuffer(),vq=gl.createVertexArray(),vl=gl.createVertexArray(),vd=gl.createVertexArray();
+ gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+ for(const v of[vq,vl]){gl.bindVertexArray(v);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0)}
+ gl.bindBuffer(gl.ARRAY_BUFFER,lb);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,28,0);gl.vertexAttribDivisor(1,1);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,3,gl.FLOAT,false,28,16);gl.vertexAttribDivisor(2,1);
+ gl.bindVertexArray(vd);gl.bindBuffer(gl.ARRAY_BUFFER,db);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,4,gl.FLOAT,false,16,0);
+ const tex=(w,h)=>{const t=gl.createTexture(),f=gl.createFramebuffer();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA16F,w,h,0,gl.RGBA,gl.HALF_FLOAT,null);for(const[k,x]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,x);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}};
+ const drop=x=>{if(x){gl.deleteTexture(x.t);gl.deleteFramebuffer(x.f)}};
+ let W=0,Hh=0,G,Q=1,ft=0,fn=0,D=1,tf,b1,b2;
+ // ---- νερό: πλέγμα ταχύτητας
+ const CS=13;let gw,gh,U,V,U0,V0,P,DV0,RH;
+ function size(){G=geo();if(G.w===W&&G.h===Hh&&tf)return;const ow=G0,k=ow?G.img/ow.img:1;if(ow)for(let i=0;i<cnt;i++){X[i]=G.hx+(X[i]-ow.hx)*k;Y[i]=G.hy+(Y[i]-ow.hy)*k;HX[i]=G.hx+(HX[i]-ow.hx)*k;HY[i]=G.hy+(HY[i]-ow.hy)*k}
+  G0=G;W=G.w;Hh=G.h;D=Math.min(devicePixelRatio||1,2,Math.sqrt(3.4e6/(W*Hh)))*Q;cv.width=Math.round(W*D);cv.height=Math.round(Hh*D);[tf,b1,b2].forEach(drop);tf=tex(cv.width,cv.height);const s=Math.max(2,2.6*D);b1=tex(Math.round(cv.width/s),Math.round(cv.height/s));b2=tex(b1.w,b1.h);
+  gw=Math.ceil(W/CS)+3;gh=Math.ceil(Hh/CS)+3;const n=gw*gh;[U,V,U0,V0,P,DV0,RH]=Array.from({length:7},()=>new Float32Array(n))}
+ let G0=null;
+ // μικρές δίνες, έτοιμες σε πίνακα που επαναλαμβάνεται
+ const NS=128,NX=new Float32Array(NS*NS),NY=new Float32Array(NS*NS);{let sd=7;const r=()=>(sd=sd*16807%2147483647)/2147483647,ps=new Float32Array(NS*NS);for(const[k,a]of[[3,1],[5,.8],[8,.55],[13,.32],[19,.16]])for(let j=0;j<5;j++){const an=r()*6.283,kx=Math.round(Math.cos(an)*k),ky=Math.round(Math.sin(an)*k),ph=r()*6.283;for(let y=0;y<NS;y++)for(let x=0;x<NS;x++)ps[y*NS+x]+=a/k*Math.sin((kx*x+ky*y)*6.28318/NS+ph)}
+  let m=0;for(let y=0;y<NS;y++)for(let x=0;x<NS;x++){const i=y*NS+x,a=ps[y*NS+(x+1)%NS]-ps[y*NS+(x+NS-1)%NS],b=ps[((y+1)%NS)*NS+x]-ps[((y+NS-1)%NS)*NS+x];NX[i]=b;NY[i]=-a;m+=a*a+b*b}m=Math.sqrt(m/NS/NS);for(let i=0;i<NS*NS;i++){NX[i]/=m;NY[i]/=m}}
+ const narrow=innerWidth<=820,M=narrow?52:84,CAP=M*(narrow?620:860);
+ const X=new Float32Array(CAP),Y=new Float32Array(CAP),B=new Float32Array(CAP),AL=new Float32Array(CAP),HU=new Float32Array(CAP),LN=new Float32Array(CAP),MO=new Float32Array(CAP),HX=new Float32Array(CAP),HY=new Float32Array(CAP); // θέση, γέννηση, πυκνότητα, χρώμα, αρχικό μήκος, ευκινησία
+ let cnt=0;const ST=new Uint8Array(CAP/M); // 1 = αρχή κίνησης, δεν ενώνεται με το προηγούμενο
+ const GO=new Uint8Array(M),TP=new Float32Array(M);for(let j=0;j<M;j++){GO[j]=j%14===5?1:0;TP[j]=Math.random()}
+ const dust=[],rec=[];let T=0,last=0,raf=0,dead=false,leave=null,pull=0,wrote=0;
+ // ---- η πένα: ακολουθεί το χέρι με αδράνεια, ώστε κάθε κίνηση να γίνεται καμπύλη
+ let pen=null;const tails=[],stat={blue:0,coral:0,len:0,dx:0,dy:0,n:0};
+ function rib(e,x,y,dx,dy,w,k,tail){
+  if(cnt+M>CAP)return;
+  rec.push([x,y,w,tail,dx,dy,e.s,k]);
+  const l=Math.hypot(dx,dy)||1,nx=-dy/l,ny=dx/l,s=e.s;ST[cnt/M]=e.first?1:0;e.first=0;
+  for(let j=0;j<M;j++){const i=cnt+j,c=j%2,o0=(j/(M-1)*2-1),cl=Math.round(o0*3.5)/3.5,o=o0+(cl-o0)*(.15+.75*Math.min(1,tail*1.6))+ .10*Math.sin(j*4.1+s/47);
+   // δύο κορδέλες, μπλε και κοραλί, που στρίβουν η μία γύρω από την άλλη
+   const tw=Math.sin(s/64+e.sd+c*2.4),of=c?-1:1,r=w*(of*.52*Math.sin(s/118+e.sd*2)+o*(.30+.62*Math.abs(tw))+.16*Math.sin(j*2.4+s/33)*(1+tail))*(1+1.5*tail),fw=w*.55*Math.cos(o*1.57)*tw;
+   X[i]=x+nx*r+dx/l*fw;Y[i]=Math.max(G.top+5,y+ny*r+dy/l*fw);B[i]=T;HX[i]=X[i];HY[i]=Y[i];
+   const gd=GO[j];let a=gd?.22+2.1*Math.min(1,tail*2.2):(.50+.75*TP[j])*(1-.62*tail*(j%4?1:.2));AL[i]=a*k*(gd?.95:c?.80:.64);
+   HU[i]=gd?2:Math.min(1,Math.max(0,c*.84+.08+.16*Math.sin(s/90+j*.7)));MO[i]=.62+.62*Math.abs(Math.sin(j*12.9898+e.sd));LN[i]=e.ds||4}
+  cnt+=M;const q=k*(1-tail);stat.n+=q;
+  if(Math.random()<.16+.5*tail)speck(x+nx*(Math.random()*2-1)*w*(1.5+tail*2),y+ny*(Math.random()*2-1)*w*(1.5+tail*2),dx,dy)}
+ function speck(x,y,dx,dy){if(dust.length>900)dust.shift();const b=Math.random();dust.push({x:x+(Math.random()-.5)*30,y:Math.max(G.top+10,y+(Math.random()-.5)*30),vx:dx*.05+(Math.random()-.5)*9,vy:dy*.05+(Math.random()-.5)*9,r:b<.86?.55+Math.random()*.6:1.2+Math.random()*.7,p:Math.random()*6.28,b:T,f:.5+Math.random()*1.6})}
+ const base=()=>Math.max(9,Math.min(20,G.img*.0112));
+ function push(x,y,fx,fy,R){const r=Math.ceil(R/CS),cx=x/CS+1,cy=y/CS+1;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const a=Math.round(cx)+i,b=Math.round(cy)+j;if(a<1||b<1||a>=gw-1||b>=gh-1)continue;const d=((a-cx)**2+(b-cy)**2)*CS*CS/(R*R),g=Math.exp(-d*1.6);U[b*gw+a]+=fx*g;V[b*gw+a]+=fy*g}}
+ function begin(x,y){y=Math.max(y,G.top+16);pen={x,y,vx:0,vy:0,tx:x,ty:y,s:Math.random()*400,sd:Math.random()*6.28,first:1,acc:0,w:base()*.35,at:T,down:1,ds:4,px:x,py:y};wrote=1;
+  // το πάτημα ανοίγει σαν σταγόνα
+  push(x,y,0,95,30);for(let i=0;i<7;i++)speck(x,y,0,20)}
+ const add=(x,y)=>{if(pen){pen.tx=x;pen.ty=Math.max(y,G.top+16)}};
+ function end(){if(!pen)return;const e=pen;pen=null;e.down=0;e.rel=T;const v=Math.hypot(e.vx,e.vy),a=v>30?Math.atan2(e.vy,e.vx):1.2;e.sp=Math.min(460,Math.max(170,v*.9));e.an=a;e.cu=(Math.sin(e.sd*7)>0?1:-1)*(1.6+Math.random()*1.4);tails.push(e)}
+ function drive(e,dt){const n=Math.max(1,Math.ceil(dt/.006)),h=dt/n,bw=base();
+  for(let q=0;q<n;q++){let tail=0,k=1;
+   if(e.down){const om=25;e.vx+=((e.tx-e.x)*om*om-2*om*.86*e.vx)*h;e.vy+=((e.ty-e.y)*om*om-2*om*.86*e.vy)*h}
+   else{const t=(T-e.rel+q*h)/1.45;if(t>=1)return false;tail=t;k=Math.pow(1-t,.7);e.an+=e.cu*(1+5.5*t*t)*h;const s=e.sp*(1-t*.72);e.vx=Math.cos(e.an)*s;e.vy=Math.sin(e.an)*s;if(e.y<G.top+26&&e.vy<0){e.vy*=.2;e.cu=Math.abs(e.cu)*Math.sign(e.vx||1)}}
+   const dx=e.vx*h,dy=e.vy*h,v=Math.hypot(e.vx,e.vy);e.x+=dx;e.y+=dy;e.acc+=Math.hypot(dx,dy);
+   const tw=bw*(.42+1.0/(1+v/330))*Math.min(1,.3+(T-e.at)*2.6)*(1-.62*tail);e.w+=(tw-e.w)*Math.min(1,h*9);
+   // ακίνητο χέρι: το μελάνι συνεχίζει να πέφτει από το ίδιο σημείο
+   if(e.down&&v<26){e.hold=(e.hold||0)+h;if(e.hold>.045){e.hold=0;e.s+=5;e.ds=4;const an=e.s*.05;rib(e,e.x+Math.sin(e.s/21)*e.w*.5,e.y,Math.cos(an)*.4,1,e.w*.75,.6*Math.exp(-Math.max(0,T-e.at-1.5)*.3),0);push(e.x,e.y+6,Math.sin(e.s/40)*5,15,26)}}
+   if(e.acc>=4.5){e.s+=e.acc;e.ds=e.acc;stat.len+=e.acc;stat.dx+=dx;stat.dy+=dy;rib(e,e.x,e.y,e.vx,e.vy,e.w,k*Math.min(1.1,.62+90/(v+90)),tail);push(e.x,e.y,e.vx*.030,e.vy*.030+.7,e.w*2.4);e.acc=0}
+  }return true}
+ // ---- βήμα νερού
+ function water(dt){
+  const n=gw*gh;RH.fill(0);for(let i=0;i<cnt;i+=3){const a=(X[i]/CS+1)|0,b=(Y[i]/CS+1)|0;if(a>0&&b>0&&a<gw-1&&b<gh-1)RH[b*gw+a]+=AL[i]*Math.exp(-(T-B[i])*.22)}
+  const eps=dt*1.1;
+  for(let y=1;y<gh-1;y++)for(let x=1;x<gw-1;x++){const i=y*gw+x;P[i]*=.8;DV0[i]=V[i+1]-V[i-1]-U[i+gw]+U[i-gw]}
+  const dmp=1-dt*.62;
+  for(let y=2;y<gh-2;y++)for(let x=2;x<gw-2;x++){const i=y*gw+x;const a=Math.abs(DV0[i+1])-Math.abs(DV0[i-1]),b=Math.abs(DV0[i+gw])-Math.abs(DV0[i-gw]),l=Math.hypot(a,b)+.5;U[i]=(U[i]+eps*b/l*DV0[i])*dmp;V[i]=(V[i]-eps*a/l*DV0[i]+dt*Math.min(RH[i],10)*3.4*(1-pull))*dmp}
+  for(let y=1;y<gh-1;y++)for(let x=1;x<gw-1;x++){const i=y*gw+x;DV0[i]=.5*(U[i+1]-U[i-1]+V[i+gw]-V[i-gw])}
+  for(let k=0;k<16;k++)for(let y=1;y<gh-1;y++)for(let i=y*gw+1,e=i+gw-2;i<e;i++)P[i]+=1.6*((P[i-1]+P[i+1]+P[i-gw]+P[i+gw]-DV0[i])*.25-P[i]);
+  for(let y=1;y<gh-1;y++)for(let x=1;x<gw-1;x++){const i=y*gw+x;U[i]-=.5*(P[i+1]-P[i-1]);V[i]-=.5*(P[i+gw]-P[i-gw])}
+  const tp=((G.top/CS+1)|0);for(let y=0;y<=tp;y++)for(let x=0;x<gw;x++)V[y*gw+x]=Math.max(0,V[y*gw+x]);
+  U0.set(U);V0.set(V);const s=dt/CS;
+  for(let y=1;y<gh-1;y++)for(let x=1;x<gw-1;x++){const i=y*gw+x;let a=x-U0[i]*s,b=y-V0[i]*s;a=a<0?0:a>gw-1.01?gw-1.01:a;b=b<0?0:b>gh-1.01?gh-1.01:b;const ia=a|0,ib=b|0,fa=a-ia,fb=b-ib,j=ib*gw+ia,c0=(1-fa)*(1-fb),c1=fa*(1-fb),c2=(1-fa)*fb,c3=fa*fb;U[i]=U0[j]*c0+U0[j+1]*c1+U0[j+gw]*c2+U0[j+gw+1]*c3;V[i]=V0[j]*c0+V0[j+1]*c1+V0[j+gw]*c2+V0[j+gw+1]*c3}}
+ let nx=0,ny=0;const nz=(x,y,k)=>{x=x*k+512;y=y*k+512;const a=x|0,b=y|0,f=x-a,g=y-b,i=(b&127)*NS,j=((b+1)&127)*NS,p=a&127,q=(a+1)&127,c0=(1-f)*(1-g),c1=f*(1-g),c2=(1-f)*g,c3=f*g;nx=NX[i+p]*c0+NX[i+q]*c1+NX[j+p]*c2+NX[j+q]*c3;ny=NY[i+p]*c0+NY[i+q]*c1+NY[j+p]*c2+NY[j+q]*c3};
+ // η κλωστή κρατιέται λεία: κάθε σημείο της τείνει λίγο προς τα γειτονικά του
+ function relax(k){const R=cnt/M;for(let r=1;r<R-1;r++){if(ST[r]||ST[r+1])continue;for(let j=0,i=r*M;j<M;j++,i++){if(AL[i]===0||AL[i+M]===0)continue;X[i]+=k*((X[i-M]+X[i+M])*.5-X[i]);Y[i]+=k*((Y[i-M]+Y[i+M])*.5-Y[i])}}}
+ function carry(dt){
+  const ox=T*2.1,oy=-T*1.6,sp=leave?50+330*Math.pow(Math.min(1.7,leave.t),1.6):0;let far=0;
+  const step=(x,y,age,mo,i)=>{let a=x/CS+1,b=y/CS+1;a=a<0?0:a>gw-1.01?gw-1.01:a;b=b<0?0:b>gh-1.01?gh-1.01:b;const ia=a|0,ib=b|0,fa=a-ia,fb=b-ib,j=ib*gw+ia,c0=(1-fa)*(1-fb),c1=fa*(1-fb),c2=(1-fa)*fb,c3=fa*fb;
+   let vx=U[j]*c0+U[j+1]*c1+U[j+gw]*c2+U[j+gw+1]*c3,vy=V[j]*c0+V[j+1]*c1+V[j+gw]*c2+V[j+gw+1]*c3;
+   nz(x+ox,y+oy,.105);const ax=nx,ay=ny;nz(x-oy+300,y-ox+90,.04);const k=(.22+.78*Math.exp(-age*.20))*Math.min(1,age*1.6);
+   vx+=(ax*8.5*mo+nx*13)*k;vy+=(ay*8.5*mo+ny*13)*k;const m=(.30+.70*Math.exp(-age*.13))*mo;rx=vx*(m*.8+.2*k);ry=vy*(m*.8+.2*k)};
+  let rx=0,ry=0;
+  for(let i=0;i<cnt;i++){if(AL[i]===0)continue;const age=T-B[i];step(X[i],Y[i],age,MO[i],i);
+   if(sp){const dx=G.hx+(i%M-M/2)*.55-X[i],dy=G.hy-Y[i],l=Math.hypot(dx,dy)+1e-3,near=Math.min(1,l/200),w=pull;const s=sp*(.8+.4*TP[i%M]);if(l<Math.max(9,s*dt*1.2)){X[i]=G.hx+(i%M-M/2)*.55;Y[i]=G.hy;AL[i]=0;continue}
+    const sw=.55*near*Math.sin(l*.016+T*1.4+(i%2)*1.6);rx=rx*(1-w*.7)+w*s*(dx/l-dy/l*sw);ry=ry*(1-w*.7)+w*s*(dy/l+dx/l*sw);if(l>far)far=l}
+   else{const j=i%M,h=dt*(j%5===0?.03:j%3===0?.30:1.5)*Math.min(1,age);X[i]+=(HX[i]-X[i])*h;Y[i]+=(HY[i]-Y[i])*h}
+   X[i]+=rx*dt;Y[i]+=ry*dt;if(Y[i]<G.top+4&&!sp)Y[i]=G.top+4}
+  for(let i=dust.length-1;i>=0;i--){const d=dust[i],age=T-d.b;step(d.x,d.y,age,1,0);let vx=rx*.7+d.vx*Math.exp(-age*1.3),vy=ry*.7+d.vy*Math.exp(-age*1.3)+1.2;
+   if(sp){const dx=G.hx-d.x,dy=G.hy-d.y,l=Math.hypot(dx,dy);if(l<12){dust.splice(i,1);continue}vx+=pull*sp*.8*dx/l;vy+=pull*sp*.8*dy/l}
+   d.x+=vx*dt;d.y+=vy*dt}
+  return far}
+ let LB=new Float32Array(CAP*7);const DB=new Float32Array(900*4);
+ function draw(){
+  let n=0;const over=0;
+  for(let r=1,R=cnt/M;r<R;r++){if(ST[r])continue;const f=over?Math.min(1,r*M/over):1,i0=r*M;for(let j=0;j<M;j++){const b=i0+j,a=b-M;if(AL[b]===0&&AL[a]===0)continue;const dx=X[b]-X[a],dy=Y[b]-Y[a],l=Math.sqrt(dx*dx+dy*dy);if(l>95&&!leave)continue;
+    // όσο τεντώνεται η κλωστή, τόσο λεπταίνει
+    const age=T-B[b],st=Math.min(1.25,Math.pow((LN[b]+1)/(l+1),.62)),al=(AL[a]+AL[b])*.5*st*f*Math.min(1,age*9+.25)*(.42+.58*Math.exp(-age*.045));if(al<.012)continue;
+    LB[n++]=X[a];LB[n++]=Y[a];LB[n++]=X[b];LB[n++]=Y[b];LB[n++]=al;LB[n++]=HU[b];LB[n++]=HU[b]>1.5?1:0}}
+  const c=n/7;gl.clearColor(0,0,0,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.bindVertexArray(vl);gl.useProgram(PL.p);gl.uniform2f(PL.u.sz,W,Hh);if(c){gl.bindBuffer(gl.ARRAY_BUFFER,lb);gl.bufferData(gl.ARRAY_BUFFER,LB.subarray(0,n),gl.DYNAMIC_DRAW)}
+  const bw=base();for(const[t,w,k]of[[tf,Math.max(.62,.95/D),1],[b1,bw*.20,1]]){gl.bindFramebuffer(gl.FRAMEBUFFER,t.f);gl.viewport(0,0,t.w,t.h);gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1f(PL.u.wd,w);if(c)gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,c)}
+  gl.disable(gl.BLEND);gl.bindVertexArray(vq);gl.useProgram(PB.p);gl.activeTexture(gl.TEXTURE0);
+  for(const[s,d,x,y]of[[b1,b2,1,0],[b2,b1,0,1]]){gl.bindFramebuffer(gl.FRAMEBUFFER,d.f);gl.viewport(0,0,d.w,d.h);gl.bindTexture(gl.TEXTURE_2D,s.t);gl.uniform1i(PB.u.t,0);gl.uniform2f(PB.u.d,x/d.w,y/d.h);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(PO.p);gl.bindTexture(gl.TEXTURE_2D,tf.t);gl.uniform1i(PO.u.f,0);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,b1.t);gl.uniform1i(PO.u.b,1);gl.uniform2f(PO.u.sz,W,Hh);gl.uniform2f(PO.u.e,1.2/b1.w,1.2/b1.h);gl.uniform1f(PO.u.top,G.top);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  let m=0;for(const d of dust){const age=T-d.b,tw=.45+.55*Math.pow(.5+.5*Math.sin(T*d.f*1.7+d.p),2);DB[m++]=d.x;DB[m++]=d.y;DB[m++]=Math.max(1.5/D,d.r*1.9);DB[m++]=tw*Math.min(1,age*2.5)*(.5+.5*Math.exp(-age*.05))}
+  if(m){gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.bindVertexArray(vd);gl.bindBuffer(gl.ARRAY_BUFFER,db);gl.bufferData(gl.ARRAY_BUFFER,DB.subarray(0,m),gl.DYNAMIC_DRAW);gl.useProgram(PD.p);gl.uniform2f(PD.u.sz,W,Hh);gl.uniform1f(PD.u.dp,D);gl.drawArrays(gl.POINTS,0,m/4);gl.disable(gl.BLEND)}
  }
- const pigm=(u,a)=>{const k=Math.min(1,Math.max(0,(u-.28)/.44));return[a*(1-k),a*k,a*.05,0]};
- const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
- function connect(s){const a=s.p[0],b=s.p[Math.min(6,s.p.length-1)],hx=G.hx+(s.seed-4.5)*G.img*.0035,dx=hx-a.x,dy=G.hy-a.y,l=Math.hypot(dx,dy);
-  s.con={x0:a.x,y0:a.y,x1:a.x+(a.x-b.x)*1.2+dx*.18,y1:a.y+(a.y-b.y)*1.2+Math.min(60,l*.2),x2:hx+dx*-.04,y2:G.hy+l*.42,x3:hx,y3:G.hy,L:l*1.22+20};s.con.y1=Math.max(s.con.y1,G.top+14)}
- function pullStroke(s,delay){connect(s);s.go=T+delay;s.dur=Math.min(3.1,1.7+(s.L+s.con.L)/1400);s.L2=s.L+s.con.L}
  function step(now){
-  raf=0;if(dead)return;// Αργή συσκευή: λιγότερα pixel για το μελάνι, ώστε να ακολουθεί το χέρι. Το φιλμ δεν επηρεάζεται.
-  if(last&&!cv.manual){ft+=now-last;if(++fn===45){if(ft/fn>27&&Q>.4){Q*=.7;W=0;}ft=fn=0}}
+  raf=0;if(dead)return;
+  // Αργή συσκευή: λιγότερα pixel για το μελάνι, ώστε να ακολουθεί το χέρι. Το φιλμ δεν επηρεάζεται.
+  if(last&&!cv.manual){ft+=now-last;if(++fn===45){if(ft/fn>27&&Q>.55){Q*=.75;drop(tf);tf=null}ft=fn=0}}
   size();const dt=Math.min(.033,last?(now-last)/1e3:.016);last=now;T+=dt;
-  gl.bindVertexArray(va);
-  const R=rad();
-  if(cur&&cur.push&&cur.p.length){const q=cur.p[cur.p.length-1],w=wob(q,cur),[x,y]=cur.push;const m=Math.min(1,90/Math.hypot(x,y));splat(vel,q.x,q.y,R*4.5,[x*m,y*m+6,0,0]);splat(dye,q.x+w[0],q.y+w[1],R*1.1,pigm(hue(cur,q.s),.16));cur.push=null}
-  // Κάθε γραμμή βγάζει αργά λίγο καπνό, όπως το μελάνι κάτω από τη βάρκα.
-  // Σταθερά σημεία πάνω στη γραμμή, από όπου κρέμονται λεπτά νήματα.
-  for(const s of S)if(!s.d&&s.p.length>2){s.em??=[];while(s.em.length*46<s.L-14)s.em.push({l:s.em.length*46+8+Math.random()*30,f:.5+Math.random(),h:Math.random()*6});
-   for(const e of s.em){const q=s.p[Math.min(s.p.length-1,Math.round(e.l/s.L*(s.p.length-1)))],w=wob(q,s),age=T-q.t,on=Math.max(0,Math.sin(T*.55*e.f+e.h)+.35)*Math.min(1,age*2)*(.35+.65*Math.exp(-age*.35));if(on<.05)continue;
-    splat(dye,q.x+w[0],q.y+w[1]+R*.35,R*.62,pigm(hue(s,q.s),dt*5.5*on));splat(vel,q.x+w[0],q.y+w[1]+R,R*2.6,[Math.sin(T*.8+e.h)*22*dt*8,dt*80*on,0,0])}}
-  let busy=0;
-  for(let i=S.length-1;i>=0;i--){const s=S[i];if(s.go==null)continue;const t=(T-s.go)/s.dur;if(t<0){busy=1;continue}
-   s.d=ease(Math.min(1,t))*s.L2+.001;if(t<1)busy=1;
-   // το νήμα που φεύγει τραβά μαζί του νερό και αφήνει λίγο καπνό
-   const l=s.d-Math.random()*s.L;if(t<.97&&l>0){const k=Math.min(1,l/s.con.L),m=1-k,c=s.con,x=m*m*m*c.x0+3*m*m*k*c.x1+3*m*k*k*c.x2+k*k*k*c.x3,y=m*m*m*c.y0+3*m*m*k*c.y1+3*m*k*k*c.y2+k*k*k*c.y3;splat(dye,x,y,R*1.5,pigm(hue(s,Math.random()*s.L),.08));splat(vel,x,y,R*6,[(c.x3-x)*.22,(c.y3-y)*.22,0,0])}
-   if(t>=1)S.splice(i,1)}
-  if(leave){pull=Math.min(1,pull+dt*(busy?.3:1.4));if(!busy){leave.q=(leave.q||0)+dt;if(leave.q>.15&&!leave.c){leave.c=1;leave.cb()}if(leave.q>2){stop();return}}}
-  const px=[1/vel.a.w,1/vel.a.h],sz=[W,Hh],hull=[G.hx,G.hy];
-  flush(vel,Qv);flush(dye,Qd);
-  run('force',vel.b,{q:vel.a,d:dye.a,sz,px,hull,dt,pull,t:T});vel.swap();
-  const cs=[W/vel.a.w];run('div',dv,{q:vel.a,px});for(let i=0;i<14;i++){run('prs',prs.b,{q:prs.a,d:dv,px});prs.swap()}run('grd',vel.b,{q:vel.a,d:prs.a,px});vel.swap();
-  run('adv',vel.b,{q:vel.a,u:vel.a,sz,dt,k:1});vel.swap();
-  run('sink',dye.b,{q:dye.a,u:vel.a,sz,hull,dt,m:1-dt*(.14+pull*.7),pull,top:G.top});dye.swap();
-  lines();run('out',null,{d:dye.a,c:ct,sz,cp:[1/ct.w,1/ct.h],top:G.top,t:T});
-  if(!cv.manual)go()}
+  if(pen&&cnt>CAP-M*130){end();cv.dispatchEvent(new Event('inkout'))}
+  if(pen)drive(pen,dt);for(let i=tails.length-1;i>=0;i--)if(!drive(tails[i],dt))tails.splice(i,1);
+  if(leave){leave.t+=dt;pull=Math.min(1,leave.t/.9)}
+  water(dt);const far=carry(dt);relax(leave?.03:.11);
+  if(leave&&!tails.length){if((far===0||leave.t>4.5)&&!leave.c){leave.c=1;leave.cb()}if(leave.c&&(leave.q=(leave.q||0)+dt)>1.2){stop();return}}
+  if(!cv.noDraw)draw();if(!cv.manual)go()}
  const go=()=>{if(!raf&&!dead)raf=requestAnimationFrame(step)};
- function stop(){dead=true;cancelAnimationFrame(raf);cv.hidden=true;[vel,dye,prs,dv,ct].forEach(free);gl.getExtension('WEBGL_lose_context')?.loseContext()}
+ function stop(){dead=true;cancelAnimationFrame(raf);cv.hidden=true;gl.getExtension('WEBGL_lose_context')?.loseContext()}
  size();go();
- return{begin,add,end(){if(cur){cur.done=1;const c=cur;cur=null;return c}},strokes:S,pullStroke,
-  get cur(){return cur},geo:()=>G,clear(){S.forEach(s=>{if(s.go==null&&s!==cur)pullStroke(s,0)})},
-  leave(cb){leave={cb};const u=S.filter(s=>s.go==null);u.forEach((s,i)=>pullStroke(s,Math.min(i*.22,i*1.6/u.length)))},stop,get leaving(){return!!leave},_step:step};
+ return{begin,add,end,stop,stat,rec,get wrote(){return!!wrote},get leaving(){return!!leave},leave(cb){end();leave={cb,t:0}},_step:step,get count(){return cnt}}
 };
 
-// Το πανί στον φάρο. Συντεταγμένες: κομμάτι 560×420 της εικόνας 4K, σε διπλή κλίμακα (1120×840).
-window.InkSail=function(cv,strokes){
- const K=1.5,W=1120,H=840;cv.width=W*K;cv.height=H*K;const g=cv.getContext('2d'),b=document.createElement('canvas');b.width=cv.width;b.height=cv.height;const o=b.getContext('2d');
- const sm=document.createElement('canvas');sm.width=W/8;sm.height=H/8;const m=sm.getContext('2d');
- let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const s of strokes)for(const q of s){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
- const w=Math.max(x1-x0,30),h=Math.max(y1-y0,30),le=y=>590-(y-60)*.879,ri=y=>640+(y-60)*.706;
- let k=3,by=655;for(;k>.05;k*=.97){const t=by-h*k;if(t>150&&w*k<ri(t)-le(t)-86&&h*k<400)break}
- const ty=by-h*k,cx=(le(ty)+ri(ty))/2,F=650,pts=[];let L=0;
- const lw=Math.max(5.5,Math.min(11,13*k));
- strokes.forEach((s,i)=>{let p=null;const n=s.length,len=s[n-1][2];s.forEach(q=>{let x=cx+(q[0]-(x0+x1)/2)*k,y=by-(y1-q[1])*k;
-   const f=.35+.65*Math.max(0,Math.min(1,(y-150)/500));y+=x<F?-(F-x)*.24*f+18:-(x-F)*.10*f+18; // το χαρτί γέρνει προς την τσάκιση
-   const c=[x,y,lw*(.45+.55*q[3]),q[4]];if(p){L+=Math.hypot(x-p[0],y-p[1]);pts.push([p,c,L])}else if(n===1)pts.push([c,[x+.5,y,c[2],c[3]],L+=4]);p=c});L+=14});
- const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),col=(u,d)=>{const t=Math.max(0,Math.min(1,(u-.28)/.44));return'rgb('+mix(d?[24,44,112]:[52,84,176],d?[142,48,42]:[206,92,76],t)+')'};
+// Το πανί στον φάρο: το ίδιο σχήμα με τις ίδιες κλωστές, σαν ζωγραφισμένο στο χαρτί.
+// Συντεταγμένες: κομμάτι 560×420 της εικόνας 4K, σε διπλή κλίμακα (1120×840).
+window.InkSail=function(cv,rec){
+ const K=1.6,W=1120,H=840;cv.width=W*K;cv.height=H*K;const g=cv.getContext('2d'),mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c},b=mk(cv.width,cv.height),o=b.getContext('2d'),sm=mk(W/5,H/5),m=sm.getContext('2d');
+ const R0=rec.filter(q=>q[7]>.03),R=[];
+ // πυκνή, λεία γραμμή· στις γωνίες οι κατευθύνσεις αλληλοαναιρούνται και η πινελιά στενεύει μόνη της
+ for(let i=0;i<R0.length-1;i++){const a=R0[Math.max(0,i-1)],b=R0[i],c=R0[i+1],d=R0[Math.min(R0.length-1,i+2)];for(let q=0;q<4;q++){const t=q/4,o=b.map((v,z)=>v+(c[z]-v)*t);for(const z of[0,1])o[z]=.5*(2*b[z]+(c[z]-a[z])*t+(2*a[z]-5*b[z]+4*c[z]-d[z])*t*t+(3*b[z]-a[z]-3*c[z]+d[z])*t*t*t);R.push(o)}}
+ for(let n=0;n<3;n++){const X=R.map(q=>[q[0],q[1]]);for(let i=2;i<R.length-2;i++)for(const z of[0,1])R[i][z]=(X[i-2][z]+2*X[i-1][z]+2*X[i][z]+2*X[i+1][z]+X[i+2][z])/8}
+ {const D=R.map((q,i)=>{const a=R[Math.max(0,i-1)],b=R[Math.min(R.length-1,i+1)],x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y)||1;return[x/l,y/l]});R.forEach((q,i)=>{let x=0,y=0,n=0;for(let z=-7;z<=7;z++){const d=D[i+z];if(d){const w=8-Math.abs(z);x+=d[0]*w;y+=d[1]*w;n+=w}}q[4]=x/n;q[5]=y/n})}
+let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of R){if(q[3]>.35)continue;x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+ const w=Math.max(x1-x0,40),h=Math.max(y1-y0,40),le=y=>590-(y-60)*.879,ri=y=>640+(y-60)*.706,by=640;
+ let k=4;for(;k>.05;k*=.97){const t=by-h*k;if(t>205&&w*k<ri(t)-le(t)-120&&h*k<390)break}
+ const ty=by-h*k,cx=(le(ty)+ri(ty))/2,F=650,M=46,N=R.length,mw=R.reduce((a,q)=>Math.max(a,q[2]),1),half=Math.max(8,Math.min(17,mw*k)),L=[];
+ for(let j=0;j<M;j++){const c=j%2,o0=j/(M-1)*2-1,cl=Math.round(o0*3.5)/3.5,gd=j%6===5,r1=Math.abs(Math.sin(j*12.9898)*43758.5453)%1,en=gd?.5+.5*r1:.06+.5*r1,sd=r1*40,p=new Float32Array(N*2),a=new Float32Array(N);
+  for(let i=0;i<N;i++){const[x,y,ww,t,dx,dy,s,kk]=R[i],nx=-dy,ny=dx,of=c?-1:1,q=o0+(cl-o0)*(.15+.75*Math.min(1,t*1.6)),tw=Math.sin(s/64+c*2.4),d=half*ww/mw*(of*.45*Math.sin(s/118)+q*(.34+.6*Math.abs(tw)))*(1+1.3*t)+half*(.16+.5*t)*(Math.sin(s/53+sd)*.6+Math.sin(s/23+sd*1.7)*.4);
+   let X=cx+(x-(x0+x1)/2)*k+nx*d,Y=by-(y1-y)*k+ny*d;const f=.35+.65*Math.max(0,Math.min(1,(Y-150)/500));Y+=X<F?-(F-X)*.24*f+14:-(X-F)*.10*f+14;p[i*2]=X;p[i*2+1]=Y;a[i]=kk*(gd?.16+1.5*Math.min(1,t*3):1)*Math.max(0,Math.min(1,(en-t)/.12))}
+  L.push({p,a,c:gd?[176,122,34]:c?[206,74,58]:[38,66,160],w:gd?1.6:.8+1.5*Math.abs(Math.sin(j*7.3))**3})}
+ // λεπτές έλικες που ξεφεύγουν από τη γραμμή, όπως στα άλλα σχέδια του καραβιού
+ const W2=[];{const st=R.findIndex(q=>q[3]>.02),n=st<0?N:st;for(let v=0;v<7;v++){const i=Math.floor(n*(v+.55)/7);if(i<9||i>N-9)continue;const l=L[(v*13+2)%M].p,sg=v%2?1:-1;let a=Math.atan2(l[i*2+1]-l[i*2-5],l[i*2]-l[i*2-6]),x=l[i*2],y=l[i*2+1];const p=[x,y],g3=v%3===1;for(let q=0;q<34;q++){const u=q/34;a+=sg*(.015+.26*u*u);x+=Math.cos(a)*2.1*(1-.35*u);y+=Math.sin(a)*2.1*(1-.35*u);p.push(x,y)}W2.push({i,p,c:g3?[176,122,34]:v%2?[206,74,58]:[38,66,160]})}}
+ const sp=[];for(let i=9;i<N;i+=17){const q=(Math.sin(i*12.9898)*43758.5453)%1,z=(Math.sin(i*78.233)*12543.123)%1,l=L[(i*7)%M].p;sp.push([i,l[i*2]+q*half*2.6,l[i*2+1]+z*half*2.6,.9+Math.abs(q*z)*2.2])}
  return function draw(t){
-  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);if(t<=0)return;const end=L*t;
-  o.setTransform(K,0,0,K,0,0);o.clearRect(0,0,W,H);o.lineCap='round';
-  const pass=(d,q)=>{for(const[a,c,l]of pts){if(l>end)break;o.strokeStyle=col(a[3],d);o.lineWidth=(a[2]+c[2])/2*q;o.beginPath();o.moveTo(a[0],a[1]);o.lineTo(c[0],c[1]);o.stroke()}};
-  pass(1,1);pass(0,.58);
-  m.clearRect(0,0,sm.width,sm.height);m.imageSmoothingQuality='high';m.drawImage(b,0,0,sm.width,sm.height);
-  g.imageSmoothingQuality='high';g.globalAlpha=.42;g.drawImage(sm,0,0,cv.width,cv.height);g.globalAlpha=.9;g.drawImage(b,0,0);g.globalAlpha=1}
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);if(t<=0||N<2)return;const e=Math.max(1,Math.min(N-1,t*(N-1)));
+  o.setTransform(K,0,0,K,0,0);o.clearRect(0,0,W,H);o.lineCap='butt';o.lineJoin='round';
+  for(const l of L){const n=Math.floor(e-(l.w-1.2)*18);for(let i=0;i<n;i+=8){const z=Math.min(n,i+8);if(l.a[i]<.01)continue;o.globalAlpha=Math.min(1,l.a[i]*.66);o.strokeStyle=`rgb(${l.c})`;o.lineWidth=l.w;o.beginPath();o.moveTo(l.p[i*2],l.p[i*2+1]);for(let q=i+1;q<=z;q++)o.lineTo(l.p[q*2],l.p[q*2+1]);o.stroke()}}
+  for(const w of W2){const n=Math.min(34,(e-w.i)*.3);o.strokeStyle=`rgb(${w.c})`;for(let q=0;q<n-1;q++){o.globalAlpha=.8*(1-q/44);o.lineWidth=2.1*(1-q/40);o.beginPath();o.moveTo(w.p[q*2],w.p[q*2+1]);o.lineTo(w.p[q*2+2],w.p[q*2+3]);o.stroke()}}
+  o.globalAlpha=1;m.clearRect(0,0,sm.width,sm.height);m.imageSmoothingQuality='high';m.drawImage(b,0,0,sm.width,sm.height);
+  o.fillStyle='rgb(180,126,36)';for(const s of sp){if(s[0]>e)break;o.globalAlpha=.75;o.beginPath();o.arc(s[1],s[2],s[3],0,7);o.fill()}o.globalAlpha=1;
+  g.imageSmoothingQuality='high';g.globalAlpha=.75;g.drawImage(sm,0,0,cv.width,cv.height);g.globalAlpha=1;g.drawImage(b,0,0)}
 };
 })();

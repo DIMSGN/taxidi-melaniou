@@ -6,37 +6,32 @@ const VERSES=['Πριν γίνει καράβι, ήταν ένα λευκό χα
 function say(t){if(t===told)return;told=t;const e=$('say');e.classList.add('x');clearTimeout(sayT);sayT=setTimeout(()=>{e.textContent=t;e.classList.remove('x')},e.textContent?600:60)}
 function fill(){if(!gate||gone)return;const all=segs.every(s=>s.state>1),sim=WS?(performance.now()-W0)/WS/1e3:1,k=all&&sim>=1?1:Math.min(.99,got/MB[size]/1e6,sim);root.style.setProperty('--g',k.toFixed(3));
  const n=Math.round(k*100),e=$('pct');e.textContent=`Φορτώνει το φιλμ, ${n}%`;e.setAttribute('aria-valuenow',n);full=k===1}
-function free(){if(!gate)return;gate=false;gone=true;keep();root.classList.remove('lock');root.classList.add('open');$('now').hidden=$('undo').hidden=true;$('say').classList.add('x');setTimeout(()=>{root.classList.remove('gate','open');root.style.removeProperty('--g');if(ink&&!ink.leaving)ink.stop()},1900);kick()}
+function free(){if(!gate)return;gate=false;gone=true;keep();root.classList.remove('lock');root.classList.add('open');$('now').hidden=true;$('say').classList.add('x');setTimeout(()=>{root.classList.remove('gate','open');root.style.removeProperty('--g');if(ink&&!ink.leaving)ink.stop()},1900);kick()}
 // Κρατά τη γραμμή του επισκέπτη μόνο στη μνήμη της σελίδας, για το πανί. Δεν στέλνεται πουθενά.
-function keep(){if(gift||!ink)return;const s=ink.strokes.filter(s=>!s.demo&&s.p.length&&s.go==null).map(s=>s.p.map(q=>[q.x,q.y,q.s,q.w??1,.5+.5*Math.sin(q.s/95+s.seed)]));
- if(!s.length)return;gift=s;sail=InkSail(close.querySelector('.p'),s);U=U0+XS;track.style.height=`calc(100vh*${(U+1).toFixed(2)})`;close.querySelector('img').src='../media/stop-5-4k.jpg'}
-function leave(){if(!gate||gone)return;gone=true;$('now').hidden=$('undo').hidden=true;$('say').classList.add('x');root.style.setProperty('--g',1);if(!ink)return free();ink.end();keep();ink.leave(free)}
+function keep(){if(gift||!ink||!wrote||ink.rec.length<8)return;gift=ink.rec.map(q=>[...q]);sail=InkSail(close.querySelector('.p'),gift);U=U0+XS;track.style.height=`calc(100vh*${(U+1).toFixed(2)})`;close.querySelector('img').src='../media/stop-5-4k.jpg'}
+function leave(){if(!gate||gone)return;gone=true;$('now').hidden=true;$('say').classList.add('x');root.style.setProperty('--g',1);if(!ink)return free();ink.end();ink.leave(()=>{keep();free()})}
 function waitInk(){
  const cv=$('ink'),clock=setInterval(()=>{if(!gate||gone){clearInterval(clock);return}fill();tick()},120);
  const img=secs[0].querySelector('img');cv.hidden=false;
- ink=InkWater(cv,()=>{const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight,q=Math.max(w/16,h/9),p=lerp(PX,0)/100,ox=(w-q*16)*p,oy=(h-q*9)/2;return{w,h,img:q*16,hx:ox+q*16*.6385,hy:oy+q*9*.343,top:oy+q*9*.338}});
+ ink=InkWater(cv,()=>{const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight,H0=img.clientHeight||h,q=Math.max(w/16,H0/9),p=lerp(PX,0)/100,ox=(w-q*16)*p,oy=(H0-q*9)/2;return{w,h,img:q*16,hx:ox+q*16*.6385,hy:oy+q*9*.343,top:oy+q*9*.338}});
  if(!ink){cv.hidden=true}
- let id=null,demo=null,nextDemo=2.4,vi=-1,vt=0;const t0=performance.now(),sec=()=>(performance.now()-t0)/1e3;
+ let id=null,done=false,moved=0,p0=null,vi=-1,vt=0;const t0=performance.now(),sec=()=>(performance.now()-t0)/1e3;
  const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
- cv.onpointerdown=e=>{if(!ink||gone||id!=null||e.button)return;e.preventDefault();id=e.pointerId;try{cv.setPointerCapture(id)}catch{}
-  if(demo){ink.end();if(demo.go==null)ink.pullStroke(demo,0);demo=null}ink.begin(...at(e));wrote=true;lastPen=sec()};
- cv.onpointermove=e=>{if(e.pointerId!==id||gone)return;for(const x of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e])ink.add(...at(x));lastPen=sec()};
- cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(e.pointerId!==id)return;id=null;if(!gone)ink.end();lastPen=sec()};
- $('undo').onclick=()=>{ink.clear();wrote=false;lastPen=-1e9;nextDemo=sec()+9;vt=0};
- // Το μελάνι δείχνει μόνο του τι γίνεται: μια μικρή γραμμή γράφεται και κυλά στη βάρκα.
- function show(){const g=ink.geo(),k=g.img*.052,x=g.hx-k*2.1,y=g.hy+k*2.9;let i=0;const f=t=>[x+k*(t*3.4-.62*Math.sin(t*12.6)),y+k*(-.62*Math.cos(t*12.6)+.25*Math.sin(t*5))];
-  demo=ink.begin(...f(0),true);const me=demo,s0=sec(),run=()=>{if(demo!==me||gone)return;const t=Math.min(1,(sec()-s0)/2.1);while(i<t*110){i++;ink.add(...f(i/110))}if(t<1)requestAnimationFrame(run);else{ink.end();setTimeout(()=>{if(me.go==null&&!gone){ink.pullStroke(me,0)}if(demo===me)demo=null},900)}};run()}
+ // Μία κίνηση: ό,τι ζωγραφιστεί ως το σήκωμα του χεριού μένει. Ένα τυχαίο άγγιγμα δεν μετρά.
+ const fin=()=>{id=null;if(gone)return;ink.end();lastPen=sec();if(moved>60){done=true;cv.style.cursor='default'}else{ink.rec.length=0}};
+ cv.onpointerdown=e=>{if(!ink||gone||done||id!=null||e.button)return;e.preventDefault();id=e.pointerId;try{cv.setPointerCapture(id)}catch{}moved=0;p0=at(e);ink.rec.length=0;ink.begin(...p0);lastPen=sec()};
+ cv.onpointermove=e=>{if(e.pointerId!==id||gone)return;const l=e.getCoalescedEvents?.()||[];for(const x of l.length?l:[e]){const p=at(x);moved+=Math.hypot(p[0]-p0[0],p[1]-p0[1]);p0=p;ink.add(...p)}if(moved>60)wrote=true;lastPen=sec()};
+ cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(e.pointerId===id)fin()};
+ cv.addEventListener('inkout',()=>{if(id!=null)fin()});
+ const ASK='Αφήστε κάτι δικό σας στο νερό. Ζωγραφίστε το με μία κίνηση.';
  function tick(){
   const t=sec(),idle=t-lastPen;
-  if(!ink){if(t>1.2&&t>vt){vi=Math.min(vi+1,VERSES.length-1);say(VERSES[vi]);vt=t+5.5}if(full)leave();return}
-  $('undo').hidden=!wrote;
-  if(!wrote&&t>nextDemo&&!full){show();nextDemo=t+13}
-  if(full){if(!wrote||id==null&&idle>3.2){if(!demo||wrote)return leave();return}
-   say('Όλα είναι έτοιμα. Φεύγουμε όποτε θέλετε.');$('now').textContent='Ξεκινήστε';$('now').hidden=false;return}
+  if(full){if(id==null&&(!wrote||idle>3.4))return leave();if(id!=null)say('Όλα είναι έτοιμα. Τελειώστε με την ησυχία σας.');return}
   if(t<.9)return;
-  if(wrote&&idle<7){say('Το καράβι θα το πάρει μαζί του.');vt=0;return}
-  if(!wrote&&t<8.5){say('Δώστε του κάτι να πάρει μαζί. Γράψτε ή ζωγραφίστε στο νερό.');return}
-  if(t>vt){vi++;if(vi>=VERSES.length){vi=-1;say('Δώστε του κάτι να πάρει μαζί. Γράψτε ή ζωγραφίστε στο νερό.')}else say(VERSES[vi]);vt=t+5.6}
+  if(id!=null)return;
+  if(wrote&&idle<6.5){say('Το κράτησε το νερό. Θα το ξαναβρείτε στον φάρο.');vt=0;return}
+  if(ink&&!wrote&&t<11){say(ASK);return}
+  if(t>vt){vi++;if(vi>=VERSES.length){vi=-1;if(ink&&!wrote)say(ASK)}else say(VERSES[vi]);vt=t+5.6}
  }
 }
 // Στον φάρο: η εικόνα πλησιάζει στο πανί με το σκρολ, η γραμμή ξαναγράφεται, και μετά η εικόνα απομακρύνεται.
