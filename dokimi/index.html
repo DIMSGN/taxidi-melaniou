@@ -16,7 +16,7 @@
 try{const f=localStorage.getItem('film');if((f?f==='1':!matchMedia('(prefers-reduced-motion:reduce)').matches)&&(location.hash.length<2||location.hash==='#s0'))document.documentElement.classList.add('gate')}catch{}
 </script>
 <meta name="robots" content="noindex">
-<script src="ink.js"></script>
+<script src="blob.js"></script><script src="ink.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#020507;--ink:#f4f1eb;--soft:#c5c4c1;--line:#3a424a;--coral:#ff8d74;--paper:#f4f1eb;--fold:#cfc8b8;--dark:#14181c;--cobalt:#2b46c8;--ease:cubic-bezier(.2,0,0,1);--bar:60px}
 *{box-sizing:border-box;min-width:0}
@@ -253,11 +253,11 @@ function fit(){tier=true;return false} // η ανάλυση δεν χαμηλώ�
 const WQ=new URLSearchParams(location.search).get('w'),WS=WQ==null?20:Math.max(0,+WQ||0),W0=performance.now(); // μόνο για τη δοκιμή: ελάχιστη διάρκεια
 document.querySelectorAll('#dok a').forEach(a=>{if(a.search==='?w='+WS)a.setAttribute('aria-current','true')});
 let ink=null,gone=false,full=false,lastPen=-1e9,wrote=false,gift=null,sayT=0,told='';
-const VERSES=['Πριν γίνει καράβι, ήταν ένα λευκό χαρτί.','Κάποιος το δίπλωσε στα δύο, να χωρά στην τσέπη.','Ύστερα το ξαναδίπλωσε, να αντέχει στο νερό.','Δεν του έδωσε χάρτη. Του έδωσε μόνο μελάνι.','Το άφησε στο νερό μια νύχτα χωρίς φεγγάρι.','Από τότε παίρνει κάτι από όποιον συναντά.','Απόψε συνάντησε εσάς.'];
+const VERSES=['Πριν γίνει καράβι, ήταν ένα λευκό χαρτί.','Κάποιος το δίπλωσε στα δύο, να χωρά στην τσέπη.','Ύστερα το ξαναδίπλωσε, να αντέχει στο νερό.','Δεν του έδωσε χάρτη. Του έδωσε μόνο μελάνι.','Το άφησε στο νερό μια νύχτα χωρίς φεγγάρι.','Κανείς δεν ξέρει πού πηγαίνει.'];
 function say(t){if(t===told)return;told=t;const e=$('say');e.classList.add('x');clearTimeout(sayT);sayT=setTimeout(()=>{e.textContent=t;e.classList.remove('x')},e.textContent?600:60)}
 function fill(){if(!gate||gone)return;const all=segs.every(s=>s.state>1),sim=WS?(performance.now()-W0)/WS/1e3:1,k=all&&sim>=1?1:Math.min(.99,got/MB[size]/1e6,sim);root.style.setProperty('--g',k.toFixed(3));
  const n=Math.round(k*100),e=$('pct');e.textContent=`Φορτώνει το φιλμ, ${n}%`;e.setAttribute('aria-valuenow',n);full=k===1}
-function free(){if(!gate)return;gate=false;gone=true;keep();root.classList.remove('lock');root.classList.add('open');$('now').hidden=true;$('say').classList.add('x');setTimeout(()=>{root.classList.remove('gate','open');root.style.removeProperty('--g');if(ink&&!ink.leaving)ink.stop()},1900);kick()}
+function free(){if(!gate)return;gate=false;gone=true;if(ink&&!ink.leaving)ink.calm(0);keep();root.classList.remove('lock');root.classList.add('open');$('now').hidden=true;$('say').classList.add('x');setTimeout(()=>{root.classList.remove('gate','open');root.style.removeProperty('--g');if(ink&&!ink.leaving)ink.stop()},1900);kick()}
 // Κρατά τη γραμμή του επισκέπτη μόνο στη μνήμη της σελίδας, για το πανί. Δεν στέλνεται πουθενά.
 function keep(){if(gift||!ink||!wrote||ink.rec.length<8)return;gift=ink.rec.map(q=>[...q]);sail=InkSail(close.querySelector('.p'),gift);U=U0+XS;track.style.height=`calc(100vh*${(U+1).toFixed(2)})`;close.querySelector('img').src='../media/stop-5-4k.jpg'}
 function leave(){if(!gate||gone)return;gone=true;$('now').hidden=true;$('say').classList.add('x');root.style.setProperty('--g',1);if(!ink)return free();ink.end();ink.leave(()=>{keep();free()})}
@@ -266,6 +266,7 @@ function waitInk(){
  const img=secs[0].querySelector('img');cv.hidden=false;
  ink=InkWater(cv,()=>{const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight,H0=img.clientHeight||h,q=Math.max(w/16,H0/9),p=lerp(PX,0)/100,ox=(w-q*16)*p,oy=(H0-q*9)/2;return{w,h,img:q*16,hx:ox+q*16*.6385,hy:oy+q*9*.343,top:oy+q*9*.338}});
  if(!ink){cv.hidden=true}
+ // Όσο περιμένουμε, το νερό κάτω από το σκαρί είναι ήσυχο (το ζωγραφίζει το ink.js). Στο 100% το μελάνι του καραβιού βγαίνει ζωντανό και γίνεται το πρώτο καρέ του φιλμ.
  let id=null,done=false,moved=0,p0=null,vi=-1,vt=0;const t0=performance.now(),sec=()=>(performance.now()-t0)/1e3;
  const at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  // Μία κίνηση: ό,τι ζωγραφιστεί ως το σήκωμα του χεριού μένει. Ένα τυχαίο άγγιγμα δεν μετρά.
@@ -274,13 +275,13 @@ function waitInk(){
  cv.onpointermove=e=>{if(e.pointerId!==id||gone)return;const l=e.getCoalescedEvents?.()||[];for(const x of l.length?l:[e]){const p=at(x);moved+=Math.hypot(p[0]-p0[0],p[1]-p0[1]);p0=p;ink.add(...p)}if(moved>60)wrote=true;lastPen=sec()};
  cv.onpointerup=cv.onpointercancel=cv.onlostpointercapture=e=>{if(e.pointerId===id)fin()};
  cv.addEventListener('inkout',()=>{if(id!=null)fin()});
- const ASK='Αφήστε κάτι δικό σας στο νερό. Ζωγραφίστε το με μία κίνηση.';
+ const ASK='Ζωγραφίστε στο νερό, με μία κίνηση.';
  function tick(){
   const t=sec(),idle=t-lastPen;
   if(full){if(id==null&&(!wrote||idle>3.4))return leave();if(id!=null)say('Όλα είναι έτοιμα. Τελειώστε με την ησυχία σας.');return}
   if(t<.9)return;
   if(id!=null)return;
-  if(wrote&&idle<6.5){say('Το κράτησε το νερό. Θα το ξαναβρείτε στον φάρο.');vt=0;return}
+  if(wrote&&idle<2.5){say('');vt=0;return}
   if(ink&&!wrote&&t<11){say(ASK);return}
   if(t>vt){vi++;if(vi>=VERSES.length){vi=-1;if(ink&&!wrote)say(ASK)}else say(VERSES[vi]);vt=t+5.6}
  }

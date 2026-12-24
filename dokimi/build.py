@@ -6,7 +6,7 @@ def r(a,b,n=1):
     assert s.count(a)==n,(s.count(a),a[:90]);s=s.replace(a,b)
 s=re.sub(r'(?<![\w/])media/','../media/',s)
 s=re.sub(r'<link rel="canonical"[^>]*>','',s)
-r('<style>\n','<meta name="robots" content="noindex">\n<script src="ink.js"></script>\n<style>\n')
+r('<style>\n','<meta name="robots" content="noindex">\n<script src="blob.js"></script><script src="ink.js"></script>\n<style>\n')
 # αναμονή
 r('</style></head>','''#ink{position:absolute;left:0;top:0;z-index:2;width:100%;height:100%;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}
 .gate .txt{pointer-events:none}.gate .txt a,.gate .txt button{pointer-events:auto}
