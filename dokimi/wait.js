@@ -5,7 +5,7 @@ let gone=false,full=false,pre=null,endPre=null,sayT=0,told='';
 const VERSES=['Πριν γίνει καράβι, ήταν ένα λευκό χαρτί.','Κάποιος το δίπλωσε στα δύο, να χωρά στην τσέπη.','Ύστερα το ξαναδίπλωσε, να αντέχει στο νερό.','Δεν του έδωσε χάρτη. Του έδωσε μόνο μελάνι.','Το άφησε στο νερό μια νύχτα χωρίς φεγγάρι.','Κανείς δεν ξέρει πού πηγαίνει.'];
 function say(t){if(t===told)return;told=t;const e=$('say');e.classList.add('x');clearTimeout(sayT);sayT=setTimeout(()=>{e.textContent=t;e.classList.remove('x')},e.textContent?600:60)}
 function fill(){if(!gate||gone)return;const all=segs.every(s=>s.state>1),sim=WS?(performance.now()-W0)/WS/1e3:1,k=all&&sim>=1?1:Math.min(.99,got/MB[size]/1e6,sim);root.style.setProperty('--g',k.toFixed(3));
- const n=Math.round(k*100),e=$('pct');e.textContent=`Φορτώνει το φιλμ, ${n}%`;e.setAttribute('aria-valuenow',n);full=k===1}
+ const n=Math.round(k*100),e=$('pct');e.textContent=`Φορτώνει το φιλμ, ${n}%`;e.setAttribute('aria-valuenow',n);$('tapn').textContent=n+'%';full=k===1}
 function free(){if(!gate)return;gate=false;gone=true;root.classList.remove('lock');root.classList.add('open');$('now').hidden=true;$('say').classList.add('x');setTimeout(()=>{root.classList.remove('gate','open');root.style.removeProperty('--g');if(pre){pre.remove();pre=null}},1900);kick()}
 // Στο 100% το μελάνι μαζεύεται πίσω στο πρώτο καρέ με τη δική του κίνηση, και από εκεί συνεχίζει το φιλμ με το σκρολ.
 function leave(){if(!gate||gone)return;gone=true;$('now').hidden=true;$('say').classList.add('x');root.style.setProperty('--g',1);if(endPre)endPre(free);else free()}
@@ -33,15 +33,17 @@ function waitInk(){
    else rate(x<EDGE||x>NF-EDGE?SLOW:CALM)}
   requestAnimationFrame(run)}
  const mine=e=>gate&&!gone&&pre&&!e.target.closest?.('a,button,header');
- stage.addEventListener('pointerdown',e=>{if(!mine(e)||e.button)return;want=1;last=sec();used=true});
+ stage.addEventListener('pointerdown',e=>{if(!mine(e)||e.button)return;want=1;last=sec();used=true;tap.classList.remove('b');void tap.offsetWidth;tap.classList.add('b');taps++;tm.classList.remove('w');tm.textContent=taps<3?'Ωραία. Ξανά.':taps<8?`Combo ×${taps}`:taps<14?'Μεταξύ μας, φορτώνει και μόνο του.':taps<22?`Combo ×${taps}. Κανείς δεν σας σταματά.`:`Combo ×${taps}. Το μελάνι σας συμπάθησε.`});
  stage.addEventListener('contextmenu',e=>{if(gate&&!e.target.closest?.('a'))e.preventDefault()});
- const ASK='Αγγίξτε το μελάνι.';let fullAt=0;
+ // Η ένδειξη φόρτωσης στέκεται λίγο κάτω από το μελάνι, όπου κι αν πέφτει η εικόνα στην οθόνη.
+ const tap=$('tap'),put=()=>{const m=secs[0].querySelector('img'),w=m.clientWidth,h=m.clientHeight,q=Math.max(w/16,h/9),p=lerp(PX,0)/100,x=(w-q*16)*p+q*16*.6385,y=Math.min((h-q*9)/2+q*9*.665,h-110);tap.style.left=Math.max(139,Math.min(x,w-139))+'px';tap.style.top=y+'px'};
+ requestAnimationFrame(()=>{put();tap.classList.add('v')});addEventListener('resize',put);
+ let fullAt=0,taps=0;const tm=$('tapm');
  function tick(){
   const t=sec(),busy=t-last<1.4;
   if(full){fullAt=fullAt||t;if(!busy||t-fullAt>5)return leave();return}
   if(t<.9)return;
   if(busy){say('');vt=t+1.2;return}
-  if(pre&&!used&&t<11){say(ASK);return}
-  if(t>vt){vi++;if(vi>=VERSES.length){vi=-1;if(pre&&!used)say(ASK)}else say(VERSES[vi]);vt=t+5.6}
+  if(t>vt){vi++;if(vi>=VERSES.length)vi=0;say(VERSES[vi]);vt=t+5.6}
  }
 }
