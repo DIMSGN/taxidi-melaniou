@@ -54,33 +54,18 @@ else:
     r('<style>\n','<meta name="robots" content="noindex">\n<style>\n')
     # δοκιμή: σε κοντές οθόνες κινητού (π.χ. μέσα από το Messenger) το φιλμ πιάνει 58% του ύψους αντί για 46%
     r('</style></head>','@media(max-width:820px) and (max-height:700px){.down{--k:.58}.film .stage img,.stage video{height:58%}.film .txt{top:58%;padding-top:10px}#s5 h2{font-size:24px}#s5 .txt p{margin-top:.25em}}\n</style></head>')
-    # δοκιμή για κινητό: ?m=1 το φιλμ σε όλη την οθόνη (κόβει τα πλάγια), ?m=2 το φιλμ πάνω και ο καθρέφτης του να κινείται από κάτω
+    # δοκιμή για κινητό: ?m=1 το φιλμ σε όλη την οθόνη (κόβει τα πλάγια), ?m=2 το φιλμ πάνω και η αντανάκλασή του από κάτω
+    # Η αντανάκλαση είναι το ίδιο το βίντεο (box-reflect): τη φτιάχνει ο browser από την ίδια εικόνα, άρα πάνω και κάτω δείχνουν πάντα το ίδιο καρέ, χωρίς κώδικα που ζωγραφίζει.
+    # Σβήνει στο 46% του ύψους του φιλμ, ώστε να δείχνει μόνο ό,τι είναι κάτω από το νερό. Στο τέλος (--ma προς 0) σβήνει και μένει η στατική συνέχεια της τελευταίας σκηνής.
     r('</style></head>',"""@media(max-width:820px){
 .m1 .film .stage img,.m1 .stage video{height:100%}.m1 .film .txt{top:auto;bottom:0;padding:70px max(4vw,16px) 64px;background:linear-gradient(#0000,#000b 70px)}.m1 .under,.m2 .under{display:none!important}.m2.mend #s5 .under{display:block!important}
 .m1.gate .film .txt{background:none}
-#mir{display:none}.m2 #mir{display:block;position:absolute;left:0;right:0;bottom:0;z-index:2;width:100%;pointer-events:none;opacity:.5;filter:blur(1.6px) saturate(.85);transition:opacity .2s;--me:200px;mask:linear-gradient(#000 0,#0008 calc(var(--me)*.45),#0000 var(--me));-webkit-mask:linear-gradient(#000 0,#0008 calc(var(--me)*.45),#0000 var(--me))}
+.m2 .stage video.show{-webkit-box-reflect:below 0 linear-gradient(to top,rgb(0 0 0/calc(.42*var(--ma,1))) 0,rgb(0 0 0/calc(.17*var(--ma,1))) 22%,#0000 46%)}
 .m2 .film .txt{z-index:4}}
 </style></head>""")
-    r("stage.style.setProperty('--p',lerp(PX,w)+'%');","stage.style.setProperty('--p',lerp(PX,w)+'%');window.filmW=w;")
-    r('<span class="load" id="ld" role="status"></span></div></main>','<canvas id="mir" aria-hidden="true"></canvas><span class="load" id="ld" role="status"></span></div></main>')
+    r("stage.style.setProperty('--p',lerp(PX,w)+'%');","stage.style.setProperty('--p',lerp(PX,w)+'%');{const al=clamp((4.72-w)/.3);stage.style.setProperty('--ma',al.toFixed(2));root.classList.toggle('mend',al<.5)}")
     r('</body>',"""<script>
 // δοκιμή για κινητό: τρόπος προβολής από το ?m=
-{const m=new URLSearchParams(location.search).get('m'),R=document.documentElement;if(m==='1'||m==='2')R.classList.add('m'+m);
- if(m==='2'&&matchMedia('(max-width:820px)').matches){const st=document.getElementById('stage'),c=document.getElementById('mir'),x=c.getContext('2d');
-  // Κάτω από το φιλμ ζωγραφίζεται το ίδιο καρέ ανάποδα. Όσο το φιλμ αλλάζει καρέ, ξαναζωγραφίζεται σε κάθε ανανέωση της οθόνης από το καρέ που δείχνει εκείνη τη στιγμή το βίντεο, και για λίγες ανανεώσεις ακόμη αφού σταματήσει.
-  let key='',cur=null;
-  const paint=el=>{const vw=el.videoWidth||el.naturalWidth,vh=el.videoHeight||el.naturalHeight;if(!vw)return;const b=el.getBoundingClientRect(),W=st.clientWidth,h1=b.height,h2=st.clientHeight-h1;if(h2<8)return;
-   const d=1;if(c.width!==Math.round(W*d)||c.height!==Math.round(h2*d)){c.width=Math.round(W*d);c.height=Math.round(h2*d);c.style.height=h2+'px'}
-   const q=Math.max(W/vw,h1/vh),p=parseFloat(getComputedStyle(el).objectPosition)/100||.72,sw=W/q,sh=Math.min(vh,h2/q),sx=(vw-sw)*p,sy=vh-(vh-h1/q)/2-sh;
-   x.setTransform(1,0,0,-1,0,c.height);x.drawImage(el,sx,sy,sw,sh,0,c.height-sh*q*d,c.width,sh*q*d);
-   // Ως τη φάλαινα ο καθρέφτης σβήνει στο 78% του ύψους του. Από τον φάρο και μετά φτάνει μόνο ως εκεί που η εικόνα είναι κάτω από το νερό (βράχια και μελάνι). Στο τέλος, που ζωγραφίζεται το καράβι, σβήνει και μένει η στατική συνέχεια που υπήρχε.
-   const w=window.filmW||0,t=Math.min(1,Math.max(0,(w-3.35)/.5)),end=Math.min(.7*h2,(1-t)*.7*h2+t*.46*h1),al=Math.min(1,Math.max(0,(4.72-w)/.3));
-   c.style.setProperty('--me',end.toFixed(0)+'px');c.style.opacity=(.5*al).toFixed(3);R.classList.toggle('mend',al<.5)};
-  const shown=()=>st.querySelector('video.pv.show')||st.querySelector('video.show');
-  let tail=0;const draw=()=>{requestAnimationFrame(draw);const v=shown(),ok=!!(v&&v.videoWidth),el=v;if(!ok){if(cur){cur=null;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height)}return} // στο seek το readyState πέφτει, γι' αυτό κοιτάμε μόνο αν το βίντεο έχει εικόνα
-   
-   const k=v.src.slice(-8)+v.currentTime+st.clientWidth+'x'+st.clientHeight+(window.filmW||0).toFixed(3);
-   if(k!==key||cur!==el||ok&&v.seeking)tail=4;key=k;cur=el;if(tail>0){tail--;paint(el)}};
-  draw()}}
+{const m=new URLSearchParams(location.search).get('m');if(m==='1'||m==='2')document.documentElement.classList.add('m'+m)}
 </script></body>""")
     open('dokimi/index.html','w',encoding='utf8').write(s)
