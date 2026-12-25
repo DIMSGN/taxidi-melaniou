@@ -1,0 +1,37 @@
+<!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="data:,"><title>Δοκιμή: μελάνι από το φιλμ</title>
+<style>html,body{margin:0;height:100%;background:#03060c;overflow:hidden;color:#e9e4d8;font:16px/1.4 system-ui,sans-serif}
+#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%}#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+p{position:fixed;left:20px;bottom:14px;margin:0;opacity:.75;pointer-events:none}button,a{pointer-events:auto;font:inherit;color:inherit;background:none;border:1px solid #e9e4d866;border-radius:6px;padding:8px 14px;margin-left:10px;cursor:pointer;text-decoration:none}</style></head>
+<body><img id="bg" src="../../media/stop-0-4k.jpg" alt=""><canvas id="s" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas><canvas id="c"></canvas>
+<p><span id="i">Ζωγραφίστε στο νερό.</span><button id="x">Καθαρό νερό</button><a href="./">Η εκδοχή με τον καπνό</a></p>
+<script src="smoke.js"></script><script>
+// Η γραμμή του χεριού είναι ο καπνός με τις λεπτές κλωστές (smoke.js). Από πάνω της, εδώ κι εκεί, πέφτει αληθινό μελάνι του φιλμ.
+// Το μελάνι εδώ είναι κομμένο από τα πρώτα καρέ του ίδιου του φιλμ (το μελάνι που πέφτει από το καράβι), μαζί με την κίνησή του.
+// Το χέρι το αφήνει κατά μήκος της γραμμής. Κάθε σταγόνα παίζει τα δικά της καρέ: πέφτει και ανοίγει όπως στο φιλμ.
+const cv=document.getElementById('c'),g=cv.getContext('2d'),sheet=new Image,q=new URLSearchParams(location.search);sheet.src='ink-film.webp';
+const CW=304,CH=280,NF=21,AX=.5,AY=.045;let W,H,D,T=0,last=0;const drops=[],dust=[];
+const surf=()=>{const s=Math.max(innerWidth/16,innerHeight/9);return(innerHeight-s*9)/2+s*9*.338};
+function size(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,Math.sqrt(8.3e6/(W*H)));cv.width=Math.round(W*D);cv.height=Math.round(H*D)}size();addEventListener('resize',size);
+const base=()=>Math.max(80,Math.min(190,H*.17));
+let pen=null;const smoke=InkSmoke(document.getElementById('s'),{top:()=>surf(),manual:q.has('m'),width:.8});
+function drop(x,y,k){if(drops.length>220)drops.shift();const r=Math.random;drops.push({x,y,h:base()*(r()<.25?.75+.4*r():.32+.36*r())*k,fl:r()<.5?-1:1,b:T,sp:(NF-1)/(3.6+3.2*r()),t0:r()*2.5,rot:(r()-.5)*.5,sk:2+3*r()});
+ for(let i=0;i<0;i++)dust.push({x:x+(r()-.5)*40,y:y+(r()-.3)*50,b:T,p:r()*6.28,f:.6+r()*1.5,r:.5+r()*.8,vx:(r()-.5)*6,vy:2+r()*4});if(dust.length>700)dust.splice(0,dust.length-700)}
+function begin(x,y){pen={x,y,acc:base()*.4,tx:x,ty:y,n:0,nx:base()*.6};smoke&&smoke.begin(x,y)}
+function add(x,y){if(!pen)return;pen.tx=x;pen.ty=y;smoke&&smoke.add(x,y)}
+function end(){pen=null;smoke&&smoke.end()}
+function frame(now,fix){
+ const dt=fix||Math.min(.033,last?(now-last)/1e3:.016);last=now;T+=dt;
+ if(fix&&smoke)smoke.step(fix);if(pen){const dx=pen.tx-pen.x,dy=pen.ty-pen.y,l=Math.hypot(dx,dy);pen.x=pen.tx;pen.y=pen.ty;pen.acc+=l;if(pen.acc>=pen.nx){drop(pen.x,pen.y+3,1);pen.acc=0;pen.nx=base()*(.55+1.5*Math.random())}}
+ g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);g.save();g.beginPath();g.rect(0,surf()+2,W,H);g.clip();
+ if(sheet.complete&&sheet.naturalWidth)for(const d of drops){const age=T-d.b,ft=Math.min(NF-1,d.t0+age*d.sp),i=Math.floor(ft),f=ft-i,over=Math.max(0,d.t0+age*d.sp-(NF-1))/d.sp,gr=Math.min(1,.3+age*2.2),h=d.h*gr*(1+.012*over),w=h*CW/CH;
+  g.save();g.translate(d.x,d.y+d.sk*over);g.rotate(d.rot*(1-gr*.4));g.scale(d.fl,1);
+  for(const[k,a]of[[i,1],[Math.min(NF-1,i+1),f]]){if(a<=.01)continue;g.globalAlpha=a*Math.min(1,age*5);g.drawImage(sheet,k%7*CW+1,Math.floor(k/7)*CH+1,CW-2,CH-2,-w*AX,-h*AY,w,h)}g.restore()}
+ g.globalAlpha=1;g.globalCompositeOperation='lighter';for(const d of dust){const age=T-d.b;d.x+=(d.vx*Math.exp(-age)+Math.sin(T*.4+d.p)*2)*dt;d.y+=(d.vy*Math.exp(-age*.6)+1.2)*dt;const a=(.4+.6*(.5+.5*Math.sin(T*d.f*1.7+d.p))**2)*Math.min(1,age*2);g.fillStyle=`rgba(255,200,105,${a*.8})`;g.beginPath();g.arc(d.x,d.y,d.r,0,7);g.fill()}
+ g.globalCompositeOperation='source-over';g.restore();if(!fix)requestAnimationFrame(frame)}
+window.ink={begin,add,end,step:dt=>frame(0,dt)};if(!q.has('m'))requestAnimationFrame(frame);
+let id=null;const at=e=>[e.clientX,Math.max(e.clientY,surf()+8)];
+cv.onpointerdown=e=>{if(id!=null||e.button)return;id=e.pointerId;cv.setPointerCapture(id);begin(...at(e))};
+cv.onpointermove=e=>{if(e.pointerId===id)add(...at(e))};
+cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===id){id=null;end()}};
+document.getElementById('x').onclick=()=>{drops.length=0;dust.length=0;smoke&&smoke.clear()};
+</script></body></html>
