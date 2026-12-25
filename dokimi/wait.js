@@ -33,10 +33,10 @@ function waitInk(){
    else rate(x<EDGE||x>NF-EDGE?SLOW:CALM)}
   requestAnimationFrame(run)}
  const mine=e=>gate&&!gone&&pre&&!e.target.closest?.('a,button,header');
- stage.addEventListener('pointerdown',e=>{if(!mine(e)||e.button)return;want=1;last=sec();used=true;tap.classList.remove('b');void tap.offsetWidth;tap.classList.add('b');taps++;tm.classList.remove('w');tm.textContent=taps<3?'Ωραία. Ξανά.':taps<8?`Combo ×${taps}`:taps<14?'Μεταξύ μας, φορτώνει και μόνο του.':taps<22?`Combo ×${taps}. Κανείς δεν σας σταματά.`:`Combo ×${taps}. Το μελάνι σας συμπάθησε.`});
+ stage.addEventListener('pointerdown',e=>{if(!mine(e)||e.button)return;want=1;last=sec();used=true;tap.classList.remove('b');void tap.offsetWidth;tap.classList.add('b');taps++;tm.textContent=taps<3?'Ωραία. Ξανά.':taps<7?'Το ένιωσε.':taps<12?'Δεν φορτώνει πιο γρήγορα έτσι. Συνεχίστε.':taps<20?'Το μελάνι δεν βιάζεται. Εσείς;':`${taps} φορές. Το μελάνι σας συμπάθησε.`});
  stage.addEventListener('contextmenu',e=>{if(gate&&!e.target.closest?.('a'))e.preventDefault()});
  // Η ένδειξη φόρτωσης στέκεται λίγο κάτω από το μελάνι, όπου κι αν πέφτει η εικόνα στην οθόνη.
- const tap=$('tap'),put=()=>{const m=secs[0].querySelector('img'),w=m.clientWidth,h=m.clientHeight,q=Math.max(w/16,h/9),p=lerp(PX,0)/100,x=(w-q*16)*p+q*16*.6385,y=Math.min((h-q*9)/2+q*9*.665,h-110);tap.style.left=Math.max(139,Math.min(x,w-139))+'px';tap.style.top=y+'px'};
+ const tap=$('tap'),put=()=>{const m=secs[0].querySelector('img'),w=m.clientWidth,h=m.clientHeight,q=Math.max(w/16,h/9),p=lerp(PX,0)/100,x=(w-q*16)*p+q*16*.6385,y=Math.min((h-q*9)/2+q*9*.67,h-110);tap.style.left=Math.max(123,Math.min(x,w-123))+'px';tap.style.top=y+'px'};
  requestAnimationFrame(()=>{put();tap.classList.add('v')});addEventListener('resize',put);
  let fullAt=0,taps=0;const tm=$('tapm');
  function tick(){
