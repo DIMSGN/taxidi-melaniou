@@ -29,5 +29,5 @@ r("document.addEventListener('click',e=>{if(e.target.closest?.('header a,.stage 
 r("setTimeout(()=>{if(gate)$('now').hidden=false},20000);","setTimeout(()=>{if(gate&&!gone)$('now').hidden=false},20000);")
 # δοκιμή: το κομμάτι του αλόγου (φιλμ 210..499) με ελαφρύτερη συμπίεση, από dokimi/r5/
 r("fetch(`../media/r${s.i==2||s.i==3?4:3}/roll-${size}-${s.i}.mp4`","fetch(s.i==1&&size>720?`r5/roll-${size}-1.mp4`:`../media/r${s.i==2||s.i==3?4:3}/roll-${size}-${s.i}.mp4`")
-r("const MB={2160:81.3,1440:60.9,1080:40.4,720:13.3};","const MB={2160:101.5,1440:72.2,1080:47.3,720:13.3};")
+r("const MB={2160:81.3,1440:60.9,1080:40.4,720:13.3};","const MB={2160:130.1,1440:89.0,1080:56.7,720:13.3};")
 open('dokimi/index.html','w',encoding='utf8').write(s)
