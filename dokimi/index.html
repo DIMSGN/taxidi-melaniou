@@ -241,7 +241,7 @@ const SEGS={2160:[[0,220],[190,690],[650,1030],[980,1430],[1380,1683]],1440:[[0,
 const UP=SEG.slice(1).map((s,i)=>{const st=S.find(x=>x>s[0]&&x<SEG[i][1]);return st?st-3:Math.round((s[0]+SEG[i][1])/2)+3}); // το καρέ όπου η προβολή περνά στο επόμενο αρχείο· προς τα πίσω, 6 καρέ νωρίτερα
 const segs=SEG.map(([b,e],i)=>{const v=document.createElement('video');Object.assign(v,{muted:true,playsInline:true,preload:'auto',tabIndex:-1});v.setAttribute('playsinline','');v.setAttribute('muted','');v.setAttribute('aria-hidden','true');stage.prepend(v);const s={i,b,e,v,at:b,rq:-1,state:0,pk:b};v.addEventListener('seeked',()=>{s.at=Math.floor(v.currentTime*60+.01)+b;step()});return s});
 // Αναμονή στην αρχή: όλα τα κομμάτια κατεβαίνουν πριν ξεκλειδώσει το σκρολ. Η ανάλυση προσαρμόζεται στη σύνδεση, ώστε η αναμονή να μένει λογική.
-const MB={2160:81.3,1440:60.9,1080:40.4,720:13.3}; // σύνολο των πέντε αρχείων· αλλάζει μαζί με το φιλμ
+const MB={2160:101.5,1440:72.2,1080:47.3,720:13.3}; // σύνολο των πέντε αρχείων· αλλάζει μαζί με το φιλμ
 let tier=false,got=0,gate=root.classList.contains('gate')&&on;
 function fit(){tier=true;return false} // η ανάλυση δεν χαμηλώνει ποτέ λόγω σύνδεσης
 // Η αναμονή της σελίδας, όσο κατεβαίνει το φιλμ.
@@ -302,7 +302,7 @@ const seek=(s,f)=>{const t=clamp(f,s.b,s.e-1);if(t!==s.rq&&!s.v.seeking){s.rq=t;
 async function load(s,again){
  if(!again)busy++;s.state=1;let n=0,redo=false;
  try{
-  const ac=new AbortController(),r=await fetch(`../media/r${s.i==2||s.i==3?4:3}/roll-${size}-${s.i}.mp4`,{signal:ac.signal});if(!r.ok)throw 0;
+  const ac=new AbortController(),r=await fetch(s.i==1&&size>720?`r5/roll-${size}-1.mp4`:`../media/r${s.i==2||s.i==3?4:3}/roll-${size}-${s.i}.mp4`,{signal:ac.signal});if(!r.ok)throw 0;
   const rd=r.body.getReader(),parts=[],t0=performance.now();let nw=0,dw=0,sp=0; // ταχύτητα σύνδεσης: το καλύτερο μισό δευτερόλεπτο, γιατί στην αρχή κατεβαίνουν μαζί και οι εικόνες
   for(;;){const{done,value}=await rd.read(),dt=performance.now()-t0;if(!done){parts.push(value);n+=value.length;got+=value.length;if(dt-dw>500){sp=Math.max(sp,(n-nw)/(dt-dw));dw=dt;nw=n}}
    if(!tier&&(done||dt>2500)&&fit(Math.max(sp,n/Math.max(dt,50))*1e3)){got-=n;ac.abort();redo=true;break}
