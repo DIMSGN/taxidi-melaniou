@@ -1,0 +1,19 @@
+<!doctype html><html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="data:,"><title>Δοκιμή μελανιού</title>
+<style>html,body{margin:0;height:100%;background:#03060c;overflow:hidden;color:#e9e4d8;font:16px/1.4 system-ui,sans-serif}
+#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 50%}#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+p{position:fixed;left:20px;bottom:14px;margin:0;opacity:.75;pointer-events:none}button{pointer-events:auto;font:inherit;color:inherit;background:none;border:1px solid #e9e4d866;border-radius:6px;padding:8px 14px;margin-left:10px;cursor:pointer}</style></head>
+<body><img id="bg" src="../../media/stop-0-4k.jpg" alt=""><canvas id="c"></canvas>
+<p><span id="i">Πιάστε το μελάνι κάτω από τη βάρκα και τραβήξτε το.</span><button id="x">Από την αρχή</button></p>
+<script src="smoke.js"></script><script>
+const cv=document.getElementById('c'),bg=document.getElementById('bg'),q=new URLSearchParams(location.search);
+// η επιφάνεια του νερού στην εικόνα: το μελάνι μένει από κάτω της
+const surf=()=>{const w=innerWidth,h=innerHeight,s=Math.max(w/16,h/9);return (h-s*9)/2+s*9*.338};
+const ink=InkSmoke(cv,{top:surf,manual:q.has('m'),sink:1.6,curl:3,img:{ink:'ink-boat.png',calm:'calm.png',feed:.12,box:()=>{const w=innerWidth,hh=innerHeight,s=Math.max(w/16,hh/9),W=s*16,ox=(w-W)*.72,oy=(hh-s*9)/2;return[ox+W*2240/3840,oy+W*690/3840,W*460/3840,W*390/3840]}}});window.ink=ink;
+if(!ink)document.getElementById('i').textContent='Αυτός ο browser δεν υποστηρίζει το εφέ.';
+else{let id=null;const at=e=>[e.clientX,Math.max(e.clientY,surf()+10)];
+ cv.onpointerdown=e=>{if(id!=null||e.button)return;id=e.pointerId;cv.setPointerCapture(id);ink.begin(...at(e))};
+ cv.onpointermove=e=>{if(e.pointerId!==id)return;for(const x of e.getCoalescedEvents?.()||[e])ink.add(...at(x))};
+ cv.onpointerup=cv.onpointercancel=e=>{if(e.pointerId===id){id=null;ink.end()}};
+ document.getElementById('x').onclick=()=>ink.clear();
+ setTimeout(()=>{document.getElementById('i').textContent='Πιάστε το μελάνι κάτω από τη βάρκα και τραβήξτε το. ('+ink.px.join(' × ')+' pixel)'},600)}
+</script></body></html>
