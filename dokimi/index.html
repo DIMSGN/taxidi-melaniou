@@ -416,6 +416,6 @@ else{
 set(on);mark();reveal(location.hash)?.scrollIntoView();
 }
 </script><script>
-// δοκιμή για κινητό: τρόπος προβολής από το ?m=
-{const m=new URLSearchParams(location.search).get('m');if(m==='1'||m==='2')document.documentElement.classList.add('m'+m)}
+// κινητά: το φιλμ πάνω και η αντανάκλασή του από κάτω (οι κανόνες .m2 ισχύουν μόνο ως 820px πλάτος)
+document.documentElement.classList.add('m2')
 </script></body></html>
