@@ -35,9 +35,10 @@ r(re.search(r'function fit\(bps\)\{.*?return true\}\n',s,re.S).group(0),'functio
 a=s.index('function fill(){if(!gate)');b=s.index('function next(){while(on');
 w=open('dokimi/wait.js',encoding='utf8').read()
 if LIVE:
-    x=w.index('const WQ=');y=w.index('let gone=false')
+    x=w.index('const WQ=');y=w.index('// Το μικρό κλιπ της αναμονής')
     w=w[:x]+'const WS=0,W0=performance.now();\n'+w[y:]
 s=s[:a]+w+s[b:]
+r('function next(){while(on&&busy','function next(){if(hold)return;while(on&&busy')
 r("document.addEventListener('click',e=>{if(e.target.closest?.('header a,.stage a,#now'))free()},true);","document.addEventListener('click',e=>{if(e.target.closest?.('header a,.stage a'))free();else if(e.target.closest?.('#now'))leave()},true);waitInk();")
 r("setTimeout(()=>{if(gate)$('now').hidden=false},20000);","setTimeout(()=>{if(gate&&!gone)$('now').hidden=false},20000);")
 # το κομμάτι του αλόγου (φιλμ 210..499) με ελαφρύτερη συμπίεση, από dokimi/r5/
@@ -51,4 +52,6 @@ else:
     s=re.sub(r'(?<![\w/.])media/','../media/',s)
     s=re.sub(r'<link rel="canonical"[^>]*>','',s)
     r('<style>\n','<meta name="robots" content="noindex">\n<style>\n')
+    # δοκιμή: σε κοντές οθόνες κινητού (π.χ. μέσα από το Messenger) το φιλμ πιάνει 58% του ύψους αντί για 46%
+    r('</style></head>','@media(max-width:820px) and (max-height:700px){.down{--k:.58}.film .stage img,.stage video{height:58%}.film .txt{top:58%;padding-top:10px}#s5 h2{font-size:24px}#s5 .txt p{margin-top:.25em}}\n</style></head>')
     open('dokimi/index.html','w',encoding='utf8').write(s)
