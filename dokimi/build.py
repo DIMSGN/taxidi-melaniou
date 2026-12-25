@@ -1,12 +1,12 @@
-# Φτιάχνει τη δοκιμαστική σελίδα από τη ζωντανή: python3 dokimi/build.py (από τη ρίζα του repo). Η ζωντανή σελίδα δεν αλλάζει.
-import re
-s=open('index.html',encoding='utf8').read()
+# Από τη ρίζα του repo. Πηγή: dokimi/base.html (η σελίδα πριν από τη νέα αναμονή).
+#   python3 dokimi/build.py        φτιάχνει τη δοκιμαστική dokimi/index.html (μπάρα δοκιμής, ελάχιστη αναμονή ?w=)
+#   python3 dokimi/build.py live   φτιάχνει την κανονική index.html, χωρίς στοιχεία δοκιμής
+import re,sys
+LIVE=sys.argv[1:]==['live']
+s=open('dokimi/base.html',encoding='utf8').read()
 def r(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:90]);s=s.replace(a,b)
-s=re.sub(r'(?<![\w/])media/','../media/',s)
-s=re.sub(r'<link rel="canonical"[^>]*>','',s)
-r('<style>\n','<meta name="robots" content="noindex">\n<style>\n')
 # αναμονή
 r('</style></head>','''.stage video.pv{opacity:0;z-index:2;transition:opacity .5s}.stage video.pv.show{opacity:1}
 .gate #stage{touch-action:none;-webkit-touch-callout:none;cursor:pointer}.gate .stage img{pointer-events:none;-webkit-user-drag:none}
@@ -33,10 +33,22 @@ r('<span class="load" id="ld" role="status"></span></div></main>','<p id="tap" a
 # πάντα η πλήρης ανάλυση
 r(re.search(r'function fit\(bps\)\{.*?return true\}\n',s,re.S).group(0),'function fit(){tier=true;return false} // η ανάλυση δεν χαμηλώνει ποτέ λόγω σύνδεσης\n')
 a=s.index('function fill(){if(!gate)');b=s.index('function next(){while(on');
-s=s[:a]+open('dokimi/wait.js',encoding='utf8').read()+s[b:]
+w=open('dokimi/wait.js',encoding='utf8').read()
+if LIVE:
+    x=w.index('const WQ=');y=w.index('let gone=false')
+    w=w[:x]+'const WS=0,W0=performance.now();\n'+w[y:]
+s=s[:a]+w+s[b:]
 r("document.addEventListener('click',e=>{if(e.target.closest?.('header a,.stage a,#now'))free()},true);","document.addEventListener('click',e=>{if(e.target.closest?.('header a,.stage a'))free();else if(e.target.closest?.('#now'))leave()},true);waitInk();")
 r("setTimeout(()=>{if(gate)$('now').hidden=false},20000);","setTimeout(()=>{if(gate&&!gone)$('now').hidden=false},20000);")
-# δοκιμή: το κομμάτι του αλόγου (φιλμ 210..499) με ελαφρύτερη συμπίεση, από dokimi/r5/
-r("fetch(`../media/r${s.i==2||s.i==3?4:3}/roll-${size}-${s.i}.mp4`","fetch(s.i==1&&size>720?`r5/roll-${size}-1.mp4`:`../media/r${s.i==2||s.i==3?4:3}/roll-${size}-${s.i}.mp4`")
+# το κομμάτι του αλόγου (φιλμ 210..499) με ελαφρύτερη συμπίεση, από dokimi/r5/
+r("fetch(`media/r${s.i==2||s.i==3?4:3}/roll-${size}-${s.i}.mp4`","fetch(s.i==1&&size>720?`media/r5/roll-${size}-1.mp4`:`media/r${s.i==2||s.i==3?4:3}/roll-${size}-${s.i}.mp4`")
 r("const MB={2160:81.3,1440:60.9,1080:40.4,720:13.3};","const MB={2160:130.1,1440:89.0,1080:56.7,720:13.3};")
-open('dokimi/index.html','w',encoding='utf8').write(s)
+if LIVE:
+    s=re.sub(r'#dok\{[^\n]*\n','',s);s=re.sub(r'#dok\{[^}]*\}','',s);s=re.sub(r'<p id="dok">.*?</p>','',s)
+    assert 'dok' not in s and 'WQ' not in s
+    open('index.html','w',encoding='utf8').write(s)
+else:
+    s=re.sub(r'(?<![\w/.])media/','../media/',s)
+    s=re.sub(r'<link rel="canonical"[^>]*>','',s)
+    r('<style>\n','<meta name="robots" content="noindex">\n<style>\n')
+    open('dokimi/index.html','w',encoding='utf8').write(s)

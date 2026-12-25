@@ -270,7 +270,7 @@ function waitInk(){
  const clock=setInterval(()=>{if(!gate||gone){clearInterval(clock);return}fill();tick()},120),t0=performance.now(),sec=()=>(performance.now()-t0)/1e3;
  const NF=178,L=2*NF-1,EDGE=20,CALM=.6,SLOW=.3;let seq=[],adir=0,want=null,last=-9,used=false,turn=false,out=null,vi=-1,vt=0;
  const v=document.createElement('video');Object.assign(v,{muted:true,playsInline:true,preload:'auto',tabIndex:-1,loop:true});v.setAttribute('playsinline','');v.setAttribute('muted','');v.setAttribute('aria-hidden','true');v.className='pv';
- fetch(`slow-${size}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(async b=>{
+ fetch(`../media/r5/slow-${size}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(async b=>{
   v.src=URL.createObjectURL(b);await new Promise((y,no)=>{v.onloadeddata=y;v.onerror=no;v.load()});
   if(!gate||gone)return;segs[0].v.after(v);pre=v;v.playbackRate=SLOW;await v.play();v.classList.add('show');
   endPre=cb=>{out=cb};requestAnimationFrame(run)}).catch(()=>{});
@@ -315,7 +315,7 @@ const seek=(s,f)=>{const t=clamp(f,s.b,s.e-1);if(t!==s.rq&&!s.v.seeking){s.rq=t;
 async function load(s,again){
  if(!again)busy++;s.state=1;let n=0,redo=false;
  try{
-  const ac=new AbortController(),r=await fetch(s.i==1&&size>720?`r5/roll-${size}-1.mp4`:`../media/r${s.i==2||s.i==3?4:3}/roll-${size}-${s.i}.mp4`,{signal:ac.signal});if(!r.ok)throw 0;
+  const ac=new AbortController(),r=await fetch(s.i==1&&size>720?`../media/r5/roll-${size}-1.mp4`:`../media/r${s.i==2||s.i==3?4:3}/roll-${size}-${s.i}.mp4`,{signal:ac.signal});if(!r.ok)throw 0;
   const rd=r.body.getReader(),parts=[],t0=performance.now();let nw=0,dw=0,sp=0; // ταχύτητα σύνδεσης: το καλύτερο μισό δευτερόλεπτο, γιατί στην αρχή κατεβαίνουν μαζί και οι εικόνες
   for(;;){const{done,value}=await rd.read(),dt=performance.now()-t0;if(!done){parts.push(value);n+=value.length;got+=value.length;if(dt-dw>500){sp=Math.max(sp,(n-nw)/(dt-dw));dw=dt;nw=n}}
    if(!tier&&(done||dt>2500)&&fit(Math.max(sp,n/Math.max(dt,50))*1e3)){got-=n;ac.abort();redo=true;break}

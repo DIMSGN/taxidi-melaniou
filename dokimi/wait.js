@@ -15,7 +15,7 @@ function waitInk(){
  const clock=setInterval(()=>{if(!gate||gone){clearInterval(clock);return}fill();tick()},120),t0=performance.now(),sec=()=>(performance.now()-t0)/1e3;
  const NF=178,L=2*NF-1,EDGE=20,CALM=.6,SLOW=.3;let seq=[],adir=0,want=null,last=-9,used=false,turn=false,out=null,vi=-1,vt=0;
  const v=document.createElement('video');Object.assign(v,{muted:true,playsInline:true,preload:'auto',tabIndex:-1,loop:true});v.setAttribute('playsinline','');v.setAttribute('muted','');v.setAttribute('aria-hidden','true');v.className='pv';
- fetch(`slow-${size}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(async b=>{
+ fetch(`media/r5/slow-${size}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(async b=>{
   v.src=URL.createObjectURL(b);await new Promise((y,no)=>{v.onloadeddata=y;v.onerror=no;v.load()});
   if(!gate||gone)return;segs[0].v.after(v);pre=v;v.playbackRate=SLOW;await v.play();v.classList.add('show');
   endPre=cb=>{out=cb};requestAnimationFrame(run)}).catch(()=>{});

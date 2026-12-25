@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Το ταξίδι του μελανιού</title>
+<meta name="description" content="Ένα χάρτινο καράβι δίνει το μελάνι του σε κάθε στάση και εκείνο γίνεται άλογο, λουλούδι, φάλαινα. Κινηματογραφικό portfolio που ξετυλίγεται με το σκρολ.">
+<link rel="canonical" href="https://dimsgn.github.io/taxidi-melaniou/">
+<link rel="icon" href="media/nav-boat.webp">
+<meta property="og:type" content="website"><meta property="og:locale" content="el_GR"><meta property="og:url" content="https://dimsgn.github.io/taxidi-melaniou/">
+<meta property="og:title" content="Το ταξίδι του μελανιού"><meta property="og:description" content="Ένα χάρτινο καράβι δίνει το μελάνι του σε κάθε στάση και εκείνο γίνεται άλογο, λουλούδι, φάλαινα. Κινηματογραφικό portfolio που ξετυλίγεται με το σκρολ.">
+<meta property="og:image" content="https://dimsgn.github.io/taxidi-melaniou/media/stop-5.jpg"><meta property="og:image:width" content="1920"><meta property="og:image:height" content="1080">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Commissioner:wght@400;600&display=swap">
+<script>
+// Η αρχή περιμένει το φιλμ: μόνο με κίνηση, και μόνο όταν η σελίδα ανοίγει από την αρχή.
+try{const f=localStorage.getItem('film');if((f?f==='1':!matchMedia('(prefers-reduced-motion:reduce)').matches)&&(location.hash.length<2||location.hash==='#s0'))document.documentElement.classList.add('gate')}catch{}
+</script>
+<style>
+:root{color-scheme:dark;--bg:#020507;--ink:#f4f1eb;--soft:#c5c4c1;--line:#3a424a;--coral:#ff8d74;--paper:#f4f1eb;--fold:#cfc8b8;--dark:#14181c;--cobalt:#2b46c8;--ease:cubic-bezier(.2,0,0,1);--bar:60px}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:var(--bar)}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 Commissioner,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:400 clamp(30px,2.9vw,46px)/1.22 "GFS Didot",Georgia,serif;margin:0;text-wrap:pretty}
+p{margin:.8em 0 0;max-width:44ch}
+/* Κουμπί: μια λέξη πάνω στην ίσαλο. Στο hover περνά από κάτω της το μελάνι του φιλμ. */
+.go{position:relative;isolation:isolate;display:inline-flex;align-items:center;min-height:64px;padding:6px 30px 20px 0;margin-top:14px;font:400 27px/1.2 "GFS Didot",Georgia,serif;color:var(--ink);text-decoration:none;cursor:pointer}
+.go::before,.go::after{content:"";position:absolute;z-index:-1;background:0 50%/100% 100% no-repeat;pointer-events:none}
+.go::before{left:-24px;right:-24px;bottom:-1px;height:28px;background-image:url(media/go-line.webp)}
+.go::after{left:-20px;right:-70px;top:26px;bottom:-22px;background-image:url(media/go-ink.webp);opacity:0;mask:linear-gradient(270deg,#000 40%,#0000 60%) 0 0/250% 100%;transition:mask-position .9s var(--ease),opacity .35s}
+.go:active{translate:0 2px}
+@media(hover:hover){.go:hover::after{opacity:.85;mask-position:100% 0}}
+.go:focus-visible{outline:2px solid #fff;outline-offset:4px}.go:focus-visible::after{opacity:.85;mask-position:100% 0}
+/* σύνδεσμοι: γραμμή μελάνι που τραβιέται από αριστερά */
+.ln{color:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:48px;background:linear-gradient(var(--coral),var(--coral)) 0 calc(50% + .85em)/0 2px no-repeat,linear-gradient(#858d95,#858d95) 0 calc(50% + .85em)/100% 1px no-repeat;transition:background-size .25s var(--ease)}
+@media(hover:hover){.ln:hover{background-size:100% 2px,100% 1px}}
+.ln:focus-visible,.ln[aria-current]{background-size:100% 3px,100% 1px}
+.txt .ln{margin-top:6px}
+.tel{display:flex;flex-wrap:wrap;gap:0 28px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* Το μενού: λέξεις με τα γράμματα του φιλμ, χωρίς μπάρα και γραμμές. Αληθινό μελάνι περνά από κάτω στο hover και μένει στη λέξη όπου βρίσκεστε. */
+header{overflow-x:clip;position:sticky;top:0;z-index:5;display:flex;align-items:center;min-height:var(--bar);padding:0 max(4vw,16px)}
+header::before{content:"";position:absolute;inset:0 0 -34px;background:linear-gradient(var(--bg) 58%,#0000);pointer-events:none}
+.home{position:relative;flex:none;width:58px;height:48px;display:flex;align-items:center}.home img{width:58px;height:auto;display:block;transition:filter .2s}
+@media(hover:hover){.home:hover img{filter:brightness(1.2)}}
+header nav{position:relative;display:flex;gap:0 38px;margin-left:auto}
+header nav a{position:relative;isolation:isolate;display:flex;align-items:center;min-height:52px;font:400 23px/1.2 "GFS Didot",Georgia,serif;color:var(--ink);text-decoration:none;text-shadow:0 0 3px #000,0 0 12px #000}
+header nav a::after{content:"";position:absolute;z-index:-1;left:-22px;right:-46px;top:20px;height:64px;background:url(media/go-ink.webp) 0/100% 100%;opacity:0;mask:linear-gradient(270deg,#000 40%,#0000 60%) 0 0/250% 100%;transition:mask-position .9s var(--ease),opacity .35s;pointer-events:none}
+@media(hover:hover){header nav a:hover::after{opacity:.95;mask-position:100% 0}}
+header nav a:active{translate:0 2px}
+header a:focus-visible{outline:2px solid #fff;outline-offset:2px}header nav a:focus-visible::after{opacity:.95;mask-position:100% 0}
+@media(prefers-reduced-motion:reduce){header nav a::after{transition:none}header nav a:active{translate:none}}
+@media(forced-colors:active){header nav a{text-decoration:underline}}
+#motion{position:absolute;top:calc(100vh - 64px);top:calc(100svh - 64px);right:max(4vw,16px);font:400 17px/1.2 Commissioner,system-ui,sans-serif;min-height:48px;padding:0 14px;border-radius:4px;background:var(--bg);color:var(--soft);border:1px solid #858d95;cursor:pointer;transition:color .1s,border-color .1s}
+@media(hover:hover){#motion:hover{color:#fff;border-color:#fff}}
+.past #motion{visibility:hidden}
+/* Το μελάνι του φάρου συνεχίζει κάτω από το κάδρο, πίσω από τα έργα, ως το επόμενο νερό. */
+.flow{position:relative;container-type:inline-size}
+.down{--sh:calc(100svh - var(--bar));--v:var(--sh);--skip:0px;--iw:max(100cqw,var(--v)*16/9);position:absolute;inset:0 0 -150px;pointer-events:none;
+ background:url(media/down-l.webp) 73% calc((var(--iw)*9/16 - var(--v))/2 - var(--iw)*.1125 - var(--skip))/var(--iw) auto no-repeat;mask:linear-gradient(#000 calc(100% - 220px),#0000)}
+.under{display:none}
+.erga{position:relative;text-shadow:0 0 3px #000,0 0 14px #000;max-width:1180px;margin:0 auto;padding:clamp(72px,12vh,140px) max(4vw,16px) 0}.erga>p{color:var(--soft)}
+.cards{list-style:none;margin:40px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 32px}
+.card{display:block;color:inherit;text-decoration:none}.card img,.soon{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+.soon{background:#020507a6;border:1px dashed #858d95;display:grid;place-items:center;color:var(--soft)}
+.cards h3{font:400 30px/1.25 "GFS Didot",Georgia,serif;margin:18px 0 0}.cards p{margin:.3em 0 0;color:var(--soft)}
+.card h3 span{background:linear-gradient(var(--coral),var(--coral)) 0 100%/0 2px no-repeat;transition:background-size .25s var(--ease);padding-bottom:3px}
+@media(hover:hover){.card:hover h3 span{background-size:100% 2px}}.card:focus-visible h3 span{background-size:100% 2px}
+@media(prefers-reduced-motion:reduce){.go,.go::after,.ln,.card h3 span,#motion{transition:none}.go:active{translate:none}}
+@media(forced-colors:active){.go{border:1px solid}}
+.track{height:calc(100vh*16.22)}
+.stage{position:sticky;top:var(--bar);height:calc(100vh - var(--bar));height:calc(100svh - var(--bar));overflow:hidden}
+.film .stage img,.stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--p,72%) 50%}
+.film .stage img{opacity:0;transition:opacity .25s}.film .stage .on img{opacity:1}
+.stage video{z-index:1;opacity:0;transition:opacity 0s .35s}.stage video.show{opacity:1;z-index:2;transition:opacity .3s}.stage video.pre{opacity:1;transition:none}
+/* Αναμονή στην αρχή: το καράβι βγαίνει από το σκοτάδι όσο φορτώνει το φιλμ, και το μελάνι απλώνεται πίσω από τα λόγια. */
+@property --g{syntax:'<number>';inherits:true;initial-value:0}
+.lock{overflow:hidden;scrollbar-gutter:stable;overscroll-behavior:none}
+.veil,.wait{display:none}.gate{--g:0}
+.gate .veil{display:block;position:absolute;inset:0;z-index:2;background:var(--bg);pointer-events:none;--r:calc(16vmin + var(--g)*62vmin);mask:radial-gradient(circle at var(--bx,64%) var(--by,28%),#0006 calc(var(--r)*.25),#000 var(--r));transition:--g .7s linear}
+.gate .hint{visibility:hidden}.gate .film-in{position:relative}
+.gate .wait{display:block;position:absolute;left:0;bottom:0;margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.wait i{position:absolute;z-index:-1;left:-40px;bottom:-62px;width:min(92vw,620px);aspect-ratio:660/195;background:url(media/go-ink.webp) 0/100% 100%;mask:linear-gradient(90deg,#000,#000 calc(var(--g)*125% - 25%),#0000 calc(var(--g)*125%));transition:--g .7s linear;animation:drift 7s ease-in-out infinite alternate}
+@keyframes drift{to{translate:14px -7px;scale:1.03 1.06}}
+.gate.open .veil{opacity:0;transition:opacity 1.8s var(--ease)}.gate.open .wait{opacity:0;transition:opacity .9s}.gate.open .hint{visibility:visible;animation:late2 1.2s .6s both}
+@keyframes late2{0%{opacity:0}}
+#now{font:inherit;font-size:17px;color:var(--ink);border:0;padding:0;background-color:transparent;cursor:pointer}.gate #s0 a.ln{margin-right:26px}#now[hidden]{display:none}
+.film .txt{text-shadow:0 0 3px #000,0 0 14px #000,0 0 28px #000}
+.film .txt{position:absolute;z-index:3;left:4vw;bottom:9vh;width:min(36vw,600px);padding:12px 8px 12px 0;opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.film .on .txt{opacity:1;visibility:visible}
+.load{position:absolute;right:max(4vw,16px);bottom:76px;z-index:4;background:var(--bg);padding:4px 12px;font-size:16px}.load:empty{display:none}
+.still .track{height:auto}.still .stage{position:static;height:auto;overflow:visible}
+.still .stage video,.still .load{display:none}
+.still .stage section{scroll-margin-top:var(--bar);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,5fr);align-items:center;gap:24px;padding:24px max(4vw,16px)}
+.still .down{--skip:calc(var(--iw)*.28);mask:linear-gradient(#0000,#000 180px calc(100% - 220px),#0000)}.still .under{display:none!important}
+.still .stage img{width:100%;height:auto;display:block;order:2}
+.work{max-width:1180px;margin:0 auto;padding:clamp(72px,12vh,140px) max(4vw,16px);scroll-margin-top:var(--bar)}
+.work p{max-width:62ch}.work h3{font:400 30px/1.25 "GFS Didot",Georgia,serif;margin:0 0 .5em}
+.work .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:12px 48px;padding:40px 0;border-top:1px solid var(--line);margin-top:40px}.work .row+.row{margin-top:0}
+.work .row>div>:first-child{margin-top:0}
+.work ol{margin:0;padding:0 0 0 1.3em}.work li+li{margin-top:.9em}.work li::marker{color:var(--coral)}
+.work b{font-weight:600}
+.work dl{margin:0}.work dt{font-weight:600}.work dd{margin:0 0 1em}
+.inner details{border-bottom:1px solid var(--line)}.inner summary{min-height:48px;display:flex;align-items:center;cursor:pointer;font-weight:600}.inner summary::before{content:"+";color:var(--coral);width:1.4em;font-size:24px}.inner [open]>summary::before{content:"−"}
+.work blockquote{margin:0 0 20px;color:var(--soft);max-width:70ch}
+.pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.pics img,.work video{position:static;width:100%;height:auto;display:block;opacity:1;aspect-ratio:16/9;object-fit:cover;object-position:50% 50%}
+@media(max-width:820px){.work .row{grid-template-columns:1fr}.work h3{font-size:26px}}
+.work h4{font-size:19px;font-weight:600;line-height:1.4;color:var(--soft);margin:0 0 14px}.work dl+h4{margin-top:36px}.work h4+p{margin:0 0 14px}.work .note{color:var(--soft)}.work table{border-collapse:collapse;width:100%;margin-top:24px}.work th,.work td{text-align:left;vertical-align:top;padding:12px 16px 12px 0;border-top:1px solid var(--line);font-weight:400}.work thead th,.work tbody th{font-weight:600}.work tbody th{white-space:nowrap}
+.work figure{margin:20px 0 0}.pics figure{margin:0}.pics.two{margin-top:28px}.work figcaption{font-size:17px;color:var(--soft);margin-top:6px}
+@media(max-width:620px){.work thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.work tr,.work td,.work tbody th{display:block}.work tr{padding:14px 0;border-top:1px solid var(--line)}.work td,.work tbody th{border:0;padding:2px 0}.work td+td{color:var(--soft)}}
+/* Πώς φτιάχτηκε: το καράβι δίνει λίγο μελάνι ακόμα, κι αυτή τη φορά γίνεται λέξεις */
+#ergasia{position:relative;padding-top:0;margin-top:clamp(40px,8vh,96px)}
+.sea{--f:56.25vw;position:absolute;top:0;left:50%;width:100vw;translate:-50%;height:var(--f);overflow:hidden;pointer-events:none;mix-blend-mode:screen;mask:linear-gradient(#0000,#000 40px calc(100% - 70px),#0000)}
+.sea img,#ergasia .sea video{position:absolute;top:0;left:0;width:100%;height:var(--f);aspect-ratio:auto;object-fit:cover;object-position:76% 0}
+.sea video{visibility:hidden}.ready .sea video{visibility:visible}.sea .end{opacity:0;transition:opacity .4s}.open .sea .end{opacity:1}
+.deep{position:relative}
+.deep>summary{display:flex;flex-direction:column;align-items:flex-start;width:44%;padding-top:21.5vw;cursor:pointer;list-style:none;text-shadow:0 0 3px #000,0 0 14px #000,0 0 28px #000}
+.deep>summary::-webkit-details-marker{display:none}
+.deep:not([open]){min-height:calc(100vh - var(--bar));min-height:calc(100svh - var(--bar))}
+/* ως το πάτημα τίποτα δεν κινείται. Μετά η φράση του κουμπιού σβήνει και στη θέση της γράφει το μελάνι. */
+.deep>summary .go::after{display:none}.deep .c,.deep .go::before{transition:opacity .5s}
+@media(hover:hover){.deep>summary:hover .go::before{filter:brightness(1.5)}}
+.deep[open] .c,.deep[open] .go::before{opacity:0}
+.o{position:absolute;left:416px;bottom:20px;white-space:nowrap;font:400 19px/1.2 Commissioner,system-ui,sans-serif;padding-bottom:5px;border-bottom:1px solid #858d95;opacity:0;visibility:hidden}
+.deep[open] .o{opacity:1;visibility:visible}.write .o{animation:late .6s 4s both}@keyframes late{0%{opacity:0;visibility:hidden}}
+.pen{position:relative;align-self:stretch;height:0}
+#ergasia .hand{position:absolute;left:-22px;top:-82px;width:min(440px,96vw);height:auto;aspect-ratio:1560/600;object-fit:fill;visibility:hidden}
+#ergasia video.hand{mix-blend-mode:screen;background:none}
+.open:not(.write) img.hand,.write.open video.hand{visibility:visible!important}.work,.still .stage section{scroll-margin-top:0}
+#motion{border:0;border-radius:0;padding:0;background:linear-gradient(#858d95,#858d95) 0 calc(50% + .85em)/100% 1px no-repeat;text-shadow:0 0 3px #000,0 0 12px #000,0 0 20px #000;color:var(--ink)}
+@media(max-width:480px){.go::before{right:0}}
+@media(max-width:820px){#ergasia{scroll-margin-top:20px}}
+.deep>summary:focus-visible{outline:0}.deep>summary:focus-visible .go{outline:2px solid #fff;outline-offset:4px}
+.intro{width:42%;min-height:calc(34.7vw - 130px);padding:52px 0 56px;text-shadow:0 0 3px #000,0 0 14px #000}
+.intro p:first-child{margin-top:0}
+.w{display:inline-block;animation:settle 1.15s var(--ease) both}
+@keyframes settle{0%{opacity:0;filter:blur(9px);translate:14px -6px;color:var(--i)}45%{color:var(--i)}}
+.dipla{font:inherit;color:var(--ink);border:0;padding:0;background-color:transparent;cursor:pointer}
+@media(max-width:820px){.sea{--f:118vw;top:112px}.deep>summary,.intro{width:100%}.deep>summary{padding:8px 0 calc(82vw + 40px)}.intro{min-height:0;padding-top:0}.sea{top:172px}.deep .o{left:0;bottom:-46px}#ergasia .hand{left:-18px}}
+.intro .stix{font:400 25px/1.36 "GFS Didot",Georgia,serif;color:var(--ink);text-wrap:balance;max-width:19em;margin:0 0 26px}
+.still .sea,.still .sea .end{transition:none}.still .sea video{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.sea,.sea .end{transition:none}}
+footer{color:var(--soft);font-size:17px;padding:32px max(4vw,16px);border-top:1px solid var(--line)}footer p{margin:0;max-width:75ch}
+@media(max-width:820px){
+ .film .stage img,.stage video{height:62%;bottom:auto}
+ .film .txt{left:0;right:0;top:62%;bottom:0;width:auto;padding:14px max(4vw,16px)}
+ .film .txt p{margin-top:.4em}.film .txt .go{margin-top:12px}.film .txt .ln{margin-top:0}#s5 .go{display:none}
+ h1,h2{font-size:28px}
+ .load{bottom:auto;top:20px;right:auto;left:16px;max-width:52vw}
+ .still .stage section{grid-template-columns:1fr}.still .stage img{order:0}
+}
+@media(max-width:820px){.down{--k:.62;--v:calc(var(--sh)*var(--k));--skip:calc(var(--sh)*(1 - var(--k)));background-image:url(media/down-p.webp);opacity:.6}
+ .under{display:block;--iw:max(100vw,var(--v)*16/9);--skip:0px;inset:calc(var(--k)*100%) 0 0;opacity:0;transition:opacity .25s;mask:linear-gradient(#000,#0009 90px)}.on .under{opacity:1}}
+@media(max-width:820px) and (max-height:700px){.down{--k:.46}.film .stage img,.stage video{height:46%}.film .txt{top:46%}}
+@media(max-width:820px){.cards{grid-template-columns:1fr}}
+@media(max-width:480px){header nav{gap:0 15px}header nav a{font-size:19px;min-height:48px}header nav a::after{height:48px;right:-24px}.home,.home img{width:46px}}
+@media(max-width:374px){header nav{gap:0 11px}header nav a{font-size:17px}.home,.home img{width:40px}}
+</style></head><body>
+<header><a class="home" href="#s0" aria-label="Αρχή του ταξιδιού"><img src="media/nav-boat.webp" width="200" height="78" alt=""></a>
+<nav aria-label="Κύριο μενού"><a href="#erga" data-page>Έργα</a><a href="#ergasia" data-page>Πώς&nbsp;έγινε</a><a href="#s5">Επικοινωνία</a></nav>
+<button id="motion" aria-pressed="true">Κίνηση: ναι</button></header>
+<main class="track" id="track"><div class="stage" id="stage">
+<section id="s0" class=on><img src="media/stop-0.jpg" srcset="media/stop-0.jpg 1920w, media/stop-0-4k.jpg 3840w" sizes="max(100vw, 178vh)" width="1920" height="1080" alt="Χάρτινο καράβι σε μαύρο νερό, νύχτα. Κάτω από το σκαρί πέφτει η πρώτη σταγόνα μελάνι."><div class="txt"><h1>Ένα χάρτινο καράβι έφυγε νύχτα.<br>Είχε μαζί του μόνο μελάνι.</h1><div class="film-in"><p class="hint">Σκρολάρετε για να ξεκινήσει.</p><p class="wait" id="wait"><i></i><span role="progressbar" aria-label="Φορτώνει το φιλμ" aria-valuemin="0" aria-valuemax="100" id="pct">Το καράβι παίρνει μελάνι</span></p></div><a class="ln" href="#erga">Δείτε κατευθείαν τα έργα</a><button class="ln" id="now" hidden>Ξεκινήστε τώρα</button></div></section>
+<section id="s1"><img src="media/stop-1-2.jpg" srcset="media/stop-1-2.jpg 1920w, media/stop-1-2-4k.jpg 3840w" sizes="max(100vw, 178vh)" width="1920" height="1080" alt="Κάτω από το καράβι, το μελάνι έχει γίνει άλογο που καλπάζει."><div class="txt"><h2>Έδωσε λίγο,<br>κι έγινε άλογο<br>που έτρεξε μακριά.</h2><a class="go" href="#film">Δείτε το βίντεο</a></div></section>
+<section id="s2"><img src="media/stop-2.jpg" srcset="media/stop-2.jpg 1920w, media/stop-2-4k.jpg 3840w" sizes="max(100vw, 178vh)" width="1920" height="1080" alt="Κάτω από το καράβι, το μελάνι έχει γίνει ένα μεγάλο ανοιχτό λουλούδι."><div class="txt"><h2>Έδωσε κι άλλο,<br>κι άνθισε το σκοτάδι.</h2><a class="go" href="#eikones">Δείτε τις εικόνες</a></div></section>
+<section id="s3"><img src="media/stop-3.jpg" srcset="media/stop-3.jpg 1920w, media/stop-3-4k.jpg 3840w" sizes="max(100vw, 178vh)" width="1920" height="1080" alt="Κάτω από το καράβι, το μελάνι έχει γίνει φάλαινα."><div class="txt"><h2>Έδωσε το τελευταίο,<br>κι η σιωπή βρήκε φωνή.</h2><p>Έργα με ήχο και φωνή έρχονται σύντομα.</p></div></section>
+<section id="s4"><img src="media/stop-4.jpg" srcset="media/stop-4.jpg 1920w, media/stop-4-4k.jpg 3840w" sizes="max(100vw, 178vh)" width="1920" height="1080" alt="Το καράβι φτάνει σε βράχο με πέτρινο φάρο αναμμένο. Το τελευταίο μελάνι απλώνεται στο νερό."><div class="txt"><h2>Έφτασε στον φάρο άδειο.<br>Έτσι νόμιζε.</h2></div></section>
+<section id="s5"><img src="media/stop-5.jpg" srcset="media/stop-5.jpg 1920w, media/stop-5-4k.jpg 3840w" sizes="max(100vw, 178vh)" width="1920" height="1080" alt="Το ίδιο καράβι από κοντά, μπροστά στον φάρο. Πάνω στο χαρτί του είναι ζωγραφισμένα με μελάνι το άλογο, το λουλούδι και η φάλαινα."><div class="down under" aria-hidden="true"></div><div class="txt"><h2>Μα ό,τι έδωσε στον δρόμο<br>είχε γραφτεί επάνω του.</h2><p>Ό,τι φτιάχνουμε μένει και πάνω μας. Το επόμενο ίσως είναι δικό σας.</p><p class="tel"><a class="ln" href="mailto:siganos.dimitrios@gmail.com">siganos.dimitrios@gmail.com</a> <a class="ln" href="tel:+306988604395">+30 698 860 4395</a></p><a class="go" href="#erga">Δείτε τα έργα</a></div></section>
+<div class="veil" aria-hidden="true"></div>
+<span class="load" id="ld" role="status"></span></div></main>
+<div class="flow"><div class="down" aria-hidden="true"></div><section class="erga" id="erga" aria-labelledby="et"><h2 id="et">Έργα</h2>
+<ul class="cards"><li><a class="card" href="#ergasia"><img src="media/stop-5.jpg" width="1920" height="1080" loading="lazy" alt=""><h3><span>Το ταξίδι του μελανιού</span></h3><p>Φιλμ, εικόνες και κείμενο. Δείτε πώς έγινε.</p></a></li>
+<li><div class="soon">Ετοιμάζεται</div><h3>Οι OG του Καταρράκτη</h3><p>Βίντεο για το TikTok ενός συλλόγου στα Τζουμέρκα.</p></li></ul></section></div>
+<article class="work" id="ergasia">
+<div class="sea" aria-hidden="true"><img src="media/sea-0.jpg" loading="lazy" alt=""><img class="end" src="media/sea-1.jpg" loading="lazy" alt=""><video id="pour" muted playsinline tabindex="-1"></video></div>
+<details class="deep" id="deep"><summary><h2>Πώς φτιάχτηκε το ταξίδι</h2><span class="go"><span class="c">Δείτε πώς έγινε</span><span class="o">Κλείστε το</span></span><div class="pen" aria-hidden="true"><img class="hand" src="media/hand.webp" loading="lazy" width="1560" height="600" alt=""><video class="hand" id="hand" muted playsinline tabindex="-1"></video></div></summary>
+<div class="inner"><div class="intro" id="intro">
+<p class="stix">Όσα έδωσε στον δρόμο, τώρα τα διηγείται.</p>
+<p>Με τη μέθοδο του Content.AI: ένα skill αποφασίζει, ένα άλλο γράφει το prompt, το εργαλείο παράγει. Σε κάθε στάδιο διαλέγουμε και διορθώνουμε εμείς.</p>
+<p class="note">Το φιλμ ξεκίνησε από ελεύθερες δοκιμές. Όταν βρήκαμε την ιστορία, το περάσαμε από τα skills. Το script, η σκηνοθεσία και το prompt της εικόνας γράφτηκαν πάνω στο έτοιμο φιλμ. Το άλογο φτιάχτηκε ξανά σε τρία clips, από τα prompts που θα δείτε πιο κάτω.</p>
+</div>
+<div class="row"><h3>Το περιεχόμενο που θέλαμε</h3><div><p>Ένα portfolio που δείχνει τι φτιάχνουμε με AI μέσα από μία ιστορία. Κείμενο, εικόνες και φιλμ ζουν στον ίδιο κόσμο: νύχτα, μαύρο νερό, ένα χάρτινο καράβι και μελάνι.</p></div></div>
+<div class="row"><h3>Ο στόχος</h3><div><p>Να φτάσει ο επισκέπτης ως το τέλος και να θελήσει να μας γράψει. Γι’ αυτό το νόημα φαίνεται μόνο στον φάρο.</p></div></div>
+<div class="row"><h3>Το workflow</h3><div><ol>
+<li><b>Ιδέα.</b> Δοκιμάσαμε διαφορετικούς κόσμους, απορρίψαμε μια πολυκατοικία και κρατήσαμε το καράβι με το μελάνι.</li>
+<li><b>Script.</b> Σεναριογράφος. Κλειδώσαμε την ιστορία και τους στίχους.</li>
+<li><b>Σκηνοθεσία.</b> Σκηνοθέτης βίντεο. Κρατήσαμε ακίνητη κάμερα και μία δράση σε όλα τα clips του αλόγου.</li>
+<li><b>Εικόνες.</b> Prompt εικόνας και Nano Banana 3. Κάθε εικόνα είχε για αναφορά την προηγούμενη. Ζητήσαμε ο φάρος να μείνει ακριβώς όπως ήταν.</li>
+<li><b>Βίντεο.</b> Prompt βίντεο και Kling 4.0, ένα clip τη φορά. Το πρώτο άλογο δεν μας άρεσε και το ξαναφτιάξαμε.</li>
+<li><b>Μοντάζ και σελίδα.</b> Με το Claude ενώσαμε τα clips σε συνεχή ροή και δέσαμε το φιλμ με το scroll. Αυτό το βήμα έγινε εκτός μαθήματος.</li></ol></div></div>
+<div class="row"><h3>Τα skills</h3><div><h4>Από το Content.AI</h4><dl><dt>Σεναριογράφος</dt><dd>Του δώσαμε την ιδέα και το συναίσθημα. Έδωσε logline, σύνοψη και script. Οι στίχοι έμειναν όπως τους είχαμε γράψει.</dd><dt>Σκηνοθέτης βίντεο</dt><dd>Πήρε το script και όρισε για το άλογο τι κάνει, πού μένει η κάμερα και πώς δένει με το επόμενο πλάνο.</dd><dt>Prompt εικόνας</dt><dd>Έγραψε με λόγια την εικόνα του αλόγου, στη μορφή που διαβάζει το Nano Banana.</dd><dt>Prompt βίντεο</dt><dd>Έγραψε το πρώτο prompt του αλόγου για το Kling 4.0, με εικόνα αρχής και εικόνα τέλους. Στον ίδιο τρόπο στηρίχτηκαν τα τρία clips του τελικού αλόγου.</dd><dt>Φυσικό κείμενο</dt><dd>Έλεγξε τα κείμενα αυτής της ενότητας, ώστε να διαβάζονται απλά.</dd></dl><h4>Εκτός μαθήματος</h4><p>Με αυτά δουλέψαμε στις πρώτες δοκιμές και στη σελίδα.</p><dl><dt>Story architecture</dt><dd>Έστησε την ιστορία: τι δίνει το καράβι σε κάθε στάση και τι βρίσκει στο τέλος.</dd><dt>Visual storytelling</dt><dd>Όρισε τι πρέπει να δείχνει κάθε στάση, ώστε η ιστορία να βγαίνει από την εικόνα.</dd><dt>Image prompt engineering</dt><dd>Βοήθησε στα prompts για τις πρώτες εικόνες του κόσμου.</dd><dt>Image to video</dt><dd>Βοήθησε στα prompts για τα πρώτα clips, από εικόνα σε εικόνα.</dd><dt>Video model atlas</dt><dd>Έδωσε τα στοιχεία των μοντέλων βίντεο, για να διαλέξουμε εργαλείο και ρυθμίσεις.</dd><dt>Video continuity</dt><dd>Κράτησε ίδια το καράβι, το φως και τη γραμμή του νερού από clip σε clip.</dd><dt>Web cinematic experience</dt><dd>Σχεδίασε πώς το φιλμ προχωρά με το scroll και τι βλέπει όποιος έχει κλείσει την κίνηση.</dd></dl></div></div>
+<div class="row"><h3>Από την ιδέα στο script</h3><div><p><b>Logline.</b> Όταν ένα χάρτινο καράβι φεύγει νύχτα μόνο με μελάνι, προσπαθεί να φτάσει στον φάρο, αλλά σε κάθε στάση δίνει κι από λίγο, ώσπου φτάνει άδειο και βρίσκει γραμμένο επάνω του ό,τι έδωσε.</p>
+<p><b>Σύνοψη.</b> Ένα χάρτινο καράβι ταξιδεύει νύχτα με μοναδικό φορτίο το μελάνι του. Στον δρόμο δίνει λίγο, κι εκείνο γίνεται άλογο και φεύγει. Γι’ αυτό δίνει κι άλλο, που γίνεται λουλούδι, και στο τέλος ό,τι του έμεινε, που γίνεται φάλαινα. Όμως έτσι φτάνει στον φάρο άδειο. Τότε το μελάνι γυρίζει από το νερό στο χαρτί και ζωγραφίζει επάνω του το ταξίδι.</p>
+<table><thead><tr><th scope="col">Χρόνος</th><th scope="col">Τι συμβαίνει</th><th scope="col">Οι στίχοι</th></tr></thead><tbody><tr><th scope="row">0–3″</th><td>Νύχτα, ανοιχτό νερό. Από το καράβι πέφτει μελάνι και παίρνει σχήμα αλόγου.</td><td>Ένα χάρτινο καράβι έφυγε νύχτα.<br>Είχε μαζί του μόνο μελάνι.</td></tr><tr><th scope="row">3–11″</th><td>Το άλογο ξεκινά, καλπάζει και χάνεται. Νέο μελάνι ανοίγει σε λουλούδι.</td><td>Έδωσε λίγο,<br>κι έγινε άλογο που έτρεξε μακριά.</td></tr><tr><th scope="row">11–17″</th><td>Το λουλούδι διαλύεται και γίνεται φάλαινα.</td><td>Έδωσε κι άλλο,<br>κι άνθισε το σκοτάδι.</td></tr><tr><th scope="row">17–23″</th><td>Η φάλαινα φεύγει. Το καράβι φτάνει σε βράχο με αναμμένο φάρο.</td><td>Έδωσε το τελευταίο,<br>κι η σιωπή βρήκε φωνή.</td></tr><tr><th scope="row">23–30″</th><td>Το μελάνι γυρίζει από το νερό στο χαρτί και ζωγραφίζει το ταξίδι.</td><td>Έφτασε στον φάρο άδειο. Έτσι νόμιζε.<br>Μα ό,τι έδωσε στον δρόμο<br>είχε γραφτεί επάνω του.</td></tr></tbody></table></div></div>
+<div class="row"><h3>Η σκηνοθεσία του αλόγου</h3><div><dl><dt>Τι γίνεται</dt><dd>Το άλογο ξεκινά καλπασμό και βγαίνει από το κάδρο. Όσο τρέχει, το μελάνι φεύγει από πάνω του και μένει στο νερό.</dd><dt>Πλάνο και κάμερα</dt><dd>Wide shot στο ύψος του νερού, Static / locked-off. Κινείται μόνο το άλογο, οπότε το μάτι το ακολουθεί.</dd><dt>Ταχύτητα</dt><dd>Slow motion. Αργό ξεκίνημα που δυναμώνει.</dd><dt>Πώς δημιουργείται</dt><dd>Με τρία clips στη σειρά. Το καθένα έχει εικόνα αρχής και εικόνα τέλους, και κάθε επόμενο ξεκινά από εκεί που σταμάτησε το προηγούμενο.</dd><dt>Σύνδεση με το επόμενο</dt><dd>Μόλις φύγει το άλογο, κάτω από το καράβι φουσκώνει η σταγόνα που θα γίνει λουλούδι.</dd><dt>Ρίσκο</dt><dd>Το μελάνι να χάσει τη λεπτομέρειά του όσο τρέχει. Αυτό έγινε στις πρώτες εκδοχές, και γι’ αυτό το ξαναφτιάξαμε από την αρχική εικόνα.</dd></dl></div></div>
+<div class="row"><h3>Τα prompts</h3><div><details><summary>Για το κείμενο, στον Σεναριογράφο</summary><blockquote><p>Γράψε logline, σύνοψη και script για φιλμ 30 δευτερολέπτων, οριζόντιο, χωρίς ομιλία. Θα ανοίγει το portfolio μας.<br>Ιδέα: ένα χάρτινο καράβι ταξιδεύει νύχτα και δίνει το μελάνι του σε κάθε στάση. Το μελάνι γίνεται κάτι ζωντανό και φεύγει.<br>Στόχος: ο θεατής να φτάσει ως το τέλος και να θυμάται τι φτιάχνουμε.<br>Συναίσθημα: μοναξιά στην αρχή, ζεστασιά στο τέλος.<br>Λόγια: μόνο λίγοι στίχοι στην οθόνη.<br>Να μη χαθεί: το καράβι νομίζει ότι έφτασε άδειο, αλλά όσα έδωσε έχουν γραφτεί επάνω του.</p></blockquote></details>
+<details><summary>Για την εικόνα, στο Nano Banana</summary><blockquote lang="en"><p>Create a high-resolution photorealistic image for the opening frame of a short film, in 16:9 aspect ratio. A small boat folded from cream paper, with one coral stripe along its hull, floats right of centre on a calm water line at night. Below the surface, ink pours from the hull and has taken the shape of a galloping horse facing left: its body is made of billowing cobalt blue and coral ink, with fine curling wisps for mane and tail and thin golden veins across the muscles. The scene is lit by a soft light from the front that picks out the paper and the folds of ink. Captured as a wide shot from eye level at the water line, so the air above and the water below are both visible, with everything in sharp focus. The horse sits under the boat and the left third of the frame is empty dark water, leaving room for it to run. The colour palette is black, deep navy, cobalt blue, coral, gold and cream. The background is plain black night with a few faint specks of light.</p></blockquote></details>
+<details><summary>Για το βίντεο, στο Kling 4.0: πρώτο clip, το ξεκίνημα</summary><blockquote lang="en"><p>One continuous take, locked camera. Extreme slow motion, filmed at a very fast shutter speed, every thread of ink crisp.</p><p>The horse made of living ink breaks into a gallop towards screen-left, one powerful stride: the hind legs push off, the front legs reach forward and come down under the chest. It gathers speed smoothly. From the very first moment all of its ink is liquid and moving, because it runs.</p><p>The clouds of blue ink on its forehead, on the crest of the neck and on the shoulder are drawn out backwards into long, silky streamers that slide along the neck and over the back. Curls of blue and coral ink peel off the ends of the streamers, coil slowly and stay hanging in the still water behind the horse, tied to it by hair-fine threads, while the horse glides out of them. Fresh ultramarine and coral ink keeps welling up along the crest, the throat and the chest and flowing back, so the front of the horse stays dense and deep in colour, always covered in new rolling clouds of ink.</p><p>From the middle of the back towards the tail the body comes loose: the coral ink of the hindquarters unfolds in soft, billowing, translucent veils that hang in the water where they were released and flow into the tail, which unrolls into one long, rolling S-shaped wave that swells, curls over itself and thins into hair-fine threads of blue, coral and gold.</p><p>Each hoof releases a small, thin ribbon of ink as it pushes, which curls slowly and stays behind in open black water.</p><p>The ink under the paper boat keeps falling and drifting gently in its place. The boat rocks very slightly on the water line. The flow of ink builds steadily through the whole shot, and at the end the horse is in full stride, still gaining speed. No cuts.</p></blockquote></details>
+<details><summary>Δεύτερο clip, ο καλπασμός</summary><blockquote lang="en"><p>One continuous take, locked camera. Extreme slow motion, filmed at a very fast shutter speed, every thread of ink crisp.</p><p>The horse made of living ink is in mid-gallop towards screen-left and keeps galloping: the front legs, planted under the chest, push back and lift; the outstretched hind legs fold and swing forward under the belly, strike down and push off again, stride after stride. It starts at an easy pace and gains speed smoothly and powerfully with every stride, coming slightly closer to the camera; it is fastest at the very end of the shot. It gallops out through the left edge of the frame: around the middle of the shot the head and neck pass out of frame, then the shoulders and the back; at the end only its coral hindquarters and one outstretched hind leg are still in frame at the left edge.</p><p>For the whole shot its body is made of billowing clouds of ink, as in the first frame: head, neck, chest, belly and legs stay thick, rolling ink. All of its ink is liquid and moving, because it runs. The clouds of blue ink on its forehead, on the crest of the neck and on the shoulder are drawn out backwards into long, silky streamers that slide along the neck and over the back. Curls of blue and coral ink peel off the ends of the streamers, coil slowly and stay hanging in the still water where they were released, while the horse glides out of them. Fresh ultramarine and coral ink keeps welling up along the crest, the throat and the chest and flowing back, so the horse stays dense and deep in colour, always covered in new rolling clouds of ink, until it has left the frame.</p><p>The coral ink of the hindquarters keeps unfolding in soft, billowing, translucent veils that hang in the water where they were released. The tail unrolls into one long, rolling S-shaped wave that stretches along the whole path of the horse and thins into hair-fine threads of blue, coral and gold. Each hoof releases a small, thin ribbon of ink as it pushes, which curls slowly and stays behind in open black water.</p><p>The threads of ink under the paper boat gather into a single drop of blue and coral ink that swells slowly under the hull. The boat rocks very slightly on the water line. Behind the horse the water is left full of its ink: blue plumes above, the long coral and violet wave in the middle, small ribbons below. The oldest ink, far to the right, thins slowly and melts into the dark water. No cuts.</p></blockquote></details>
+<details><summary>Τρίτο clip, το μελάνι που μένει</summary><blockquote lang="en"><p>One continuous take, locked camera. Extreme slow motion, filmed at a very fast shutter speed, every thread of ink crisp.</p><p>At the left edge of the frame the last of a galloping horse made of living ink is still in view: a thick, rolling cloud of coral ink in the shape of its croup and thigh, and one outstretched hind leg that is a stream of coral ink. The horse keeps galloping fast towards screen-left. Within the first second the rolling cloud slides out past the left edge of the frame, the hind leg trails behind it and follows it out, and the horse has left the frame. Until it has left, it stays a billowing cloud of living ink: fresh coral ink keeps welling up through the cloud and its outer layers peel away in soft veils.</p><p>What the horse leaves behind stays in the water. A long, soft, translucent wave of lilac and coral ink hangs where the horse passed and settles slowly into one gentle S-shaped band that reaches the left edge of the frame. Below it, a veil of coral ink released by the last push of the hind leg curls slowly and stays where it is. Hair-fine threads of blue, coral and gold drift a little and thin out.</p><p>For the rest of the shot only the ink moves: the veils drift very slowly, unfold, thin out and come to rest. The blue plumes above and the small ribbons below hang almost still in the black water. Under the paper boat a drop of blue and coral ink hangs under the hull, and the boat rocks very slightly on the water line. The water line keeps its gentle wave, with a little white foam at the far left. The frame holds only black water, fine specks of dust, the ink and the paper boat. No cuts.</p></blockquote></details>
+<div class="pics two"><figure><img src="media/stop-1-2.jpg" width="1920" height="1080" loading="lazy" alt="Το άλογο από μελάνι κάτω από το καράβι, πριν ξεκινήσει."><figcaption>Εικόνα αρχής του πρώτου clip</figcaption></figure><figure><img src="media/horse-end-2.jpg" width="1920" height="1080" loading="lazy" alt="Το άλογο έχει φύγει. Μένουν ίχνη από μελάνι αριστερά και μια νέα σταγόνα κάτω από το καράβι."><figcaption>Εικόνα τέλους του τρίτου clip</figcaption></figure></div>
+<figure><video controls playsinline preload="none" poster="media/horse-mid-2.jpg" src="media/horse-2.mp4" aria-label="Το clip του αλόγου, 5 δευτερόλεπτα, χωρίς ήχο"></video><figcaption>Τα τρία clips, ενωμένα σε μία συνεχή κίνηση.</figcaption></figure></div></div>
+<div class="row" id="eikones"><h3>Οι εικόνες</h3><div><div class="pics"><img src="media/stop-1-2.jpg" width="1920" height="1080" loading="lazy" alt="Το άλογο από μελάνι."><img src="media/stop-2.jpg" width="1920" height="1080" loading="lazy" alt="Το λουλούδι από μελάνι."><img src="media/stop-3.jpg" width="1920" height="1080" loading="lazy" alt="Η φάλαινα από μελάνι."><img src="media/stop-5.jpg" width="1920" height="1080" loading="lazy" alt="Το καράβι στον φάρο, με το ταξίδι ζωγραφισμένο επάνω του."></div></div></div>
+<div class="row" id="film"><h3>Το βίντεο</h3><div><video controls playsinline preload="none" poster="media/stop-5.jpg" src="media/film-3.mp4" aria-label="Ολόκληρο το φιλμ, χωρίς ήχο"></video><p>Ολόκληρο το φιλμ σε συνεχή ροή, χωρίς ήχο.</p></div></div>
+<button class="ln dipla" id="dipla">Κλείστε το</button>
+</div></details>
+</article>
+<footer><p>Οι εικόνες και τα βίντεο έγιναν με AI.</p></footer>
+<script>
+{
+// Νέο έργο = μία <section>, μία εικόνα stop-N.jpg και ένα clip leg-N που φτάνει σε αυτήν.
+const $=i=>document.getElementById(i),root=document.documentElement,stage=$('stage'),track=$('track'),ld=$('ld');
+const secs=[...stage.querySelectorAll('section')],links=[...document.querySelectorAll('header a:not([data-page])')],menu=[...document.querySelectorAll('nav a')];
+const N=secs.length,D=.04;
+// Ρυθμός, σε οθόνες scroll: πόσο κρατά κάθε στάση (H) και κάθε διαδρομή (T). Κάθε διαδρομή είναι ανάλογη με την κίνηση του clip της, ώστε η εικόνα να κινείται με την ίδια ταχύτητα σε όλα.
+const H=[0.5,0.7,0.7,0.7,0.7,0.9],T=[1.07,3.19,1.88,3.67,1.21],A=[0];T.forEach((t,k)=>A.push(A[k]+H[k]+t));const U=A[N-1]+H[N-1];
+const PX=[78,78,72,66,100,73]; // ποιο μέρος του κάδρου φαίνεται σε όρθιο κινητό
+let on=!matchMedia('(prefers-reduced-motion:reduce)').matches,raf=0,busy=0,cw=null,cv=0,tp=0;
+try{const s=localStorage.getItem('film');if(s)on=s==='1'}catch{}
+// Ανάλυση ανάλογα με την οθόνη. 720p μόνο όταν ο επισκέπτης έχει εξοικονόμηση δεδομένων.
+const phone=matchMedia('(pointer:coarse)').matches&&Math.min(innerWidth,innerHeight)<700;
+const need=Math.max(innerWidth,innerHeight*16/9,screen.width||0)*devicePixelRatio; // και το πλάτος της οθόνης, για όταν η σελίδα ανοίγει σε μικρό παράθυρο και μετά μεγαλώνει
+let size=navigator.connection?.saveData?720:phone||need<=1950?1080:need<=2700?1440:2160;
+// Το clip του αλόγου στο «Πώς φτιάχτηκε»: 4K σε υπολογιστή και tablet, 1080p σε κινητό και με εξοικονόμηση δεδομένων.
+if(!phone&&size>720){const hv=document.querySelector('video[src="media/horse-2.mp4"]');if(hv)hv.src='media/horse-2160-2.mp4'}
+// Χρόνος του κάθε clip ανά βήμα scroll: ίση αισθητή κίνηση παντού, ίδια και από clip σε clip, που αργοπορεί στις στάσεις χωρίς να παγώνει (warp3.py, μετά retime.py). Γύρω από κάθε στάση τα καρέ είναι όπως πριν.
+const W=[[0.0,0.0054,0.0108,0.0162,0.0216,0.027,0.03104,0.03508,0.03912,0.04316,0.0472,0.0506,0.054,0.0572,0.05961,0.06198,0.06432,0.06646,0.06858,0.07069,0.07279,0.07487,0.07695,0.07902,0.08104,0.08303,0.08501,0.087,0.08899,0.09099,0.09299,0.095,0.09703,0.09907,0.10111,0.10317,0.10524,0.10731,0.10941,0.11153,0.11367,0.11583,0.118,0.12019,0.12239,0.1246,0.12691,0.12925,0.13162,0.13399,0.13639,0.1388,0.14123,0.14379,0.14638,0.14898,0.15159,0.15423,0.15688,0.15962,0.16244,0.16527,0.16812,0.17099,0.17388,0.17684,0.1799,0.18298,0.18608,0.1892,0.19234,0.19552,0.19876,0.20201,0.20529,0.20858,0.2119,0.21525,0.21861,0.222,0.22542,0.22886,0.23231,0.23575,0.23921,0.2427,0.24622,0.24977,0.25329,0.25684,0.26043,0.26405,0.26771,0.27129,0.2749,0.27855,0.28224,0.28594,0.28954,0.29317,0.29684,0.30054,0.30417,0.30776,0.31139,0.31504,0.3187,0.32227,0.32588,0.32951,0.33317,0.33678,0.34042,0.34408,0.34776,0.35143,0.3551,0.3588,0.36252,0.36624,0.36997,0.37372,0.37749,0.38127,0.38507,0.38888,0.3927,0.39653,0.40038,0.40423,0.40811,0.41203,0.41596,0.41989,0.42383,0.42777,0.43172,0.43566,0.43964,0.44364,0.44764,0.45164,0.45564,0.45963,0.46363,0.46763,0.47163,0.47563,0.47962,0.48363,0.48766,0.49168,0.4957,0.4997,0.50367,0.50764,0.51161,0.51561,0.5196,0.5236,0.5276,0.53155,0.53549,0.53944,0.54338,0.54733,0.55127,0.55522,0.55916,0.56311,0.56705,0.571,0.57496,0.57893,0.5829,0.58687,0.59084,0.59482,0.59879,0.60277,0.60679,0.61081,0.61484,0.61888,0.62296,0.62704,0.63111,0.63523,0.63937,0.64351,0.64765,0.65181,0.65598,0.66014,0.66429,0.66844,0.67259,0.67672,0.68084,0.68496,0.68907,0.69316,0.69723,0.70127,0.7053,0.7093,0.71328,0.71726,0.72121,0.72514,0.72905,0.73301,0.73695,0.74086,0.74474,0.74864,0.75253,0.75638,0.7602,0.76402,0.76785,0.77165,0.77541,0.77914,0.7829,0.78663,0.79032,0.79397,0.79759,0.80125,0.80487,0.80846,0.81201,0.81553,0.81906,0.82256,0.82603,0.82948,0.8329,0.83629,0.83965,0.843,0.84631,0.84961,0.85286,0.85604,0.8592,0.86233,0.86545,0.86854,0.87154,0.87446,0.87736,0.88024,0.8831,0.88594,0.88865,0.89126,0.89385,0.89643,0.89899,0.90153,0.90397,0.90625,0.90853,0.91079,0.91303,0.91526,0.91748,0.91943,0.92138,0.92331,0.92523,0.92713,0.92902,0.93085,0.93251,0.93417,0.93581,0.93744,0.93906,0.94068,0.94223,0.94365,0.94505,0.94645,0.94784,0.94922,0.95059,0.95197,0.95325,0.95451,0.95578,0.95704,0.9583,0.95956,0.96082,0.96205,0.96323,0.96441,0.9656,0.9668,0.968,0.96921,0.97043,0.97167,0.97293,0.9742,0.9759,0.9777,0.9795,0.9814,0.9833,0.9852,0.9871,0.989,0.9912,0.9934,0.9956,0.9978,1.0],[0.0,0.0102,0.0204,0.0306,0.0408,0.051,0.05778,0.06456,0.07134,0.07812,0.0849,0.08958,0.09426,0.09903,0.10411,0.10871,0.11123,0.11371,0.11619,0.11865,0.12102,0.12323,0.12545,0.12768,0.12991,0.1322,0.13452,0.13686,0.13921,0.14158,0.14403,0.14649,0.14897,0.15147,0.15399,0.15655,0.15913,0.16171,0.16431,0.16689,0.16947,0.17205,0.17464,0.17724,0.17987,0.18249,0.18511,0.18772,0.19038,0.19304,0.19567,0.19829,0.20099,0.20377,0.20652,0.20923,0.21192,0.21464,0.21733,0.22001,0.22266,0.22529,0.22778,0.23024,0.23268,0.23511,0.23753,0.23986,0.24216,0.24446,0.24675,0.24904,0.25135,0.25367,0.25599,0.25831,0.26063,0.26298,0.26538,0.26777,0.27017,0.27257,0.27497,0.27741,0.27984,0.28228,0.28471,0.28714,0.28939,0.29163,0.29387,0.29612,0.29836,0.30065,0.30295,0.30525,0.30755,0.30985,0.3122,0.31458,0.31695,0.31933,0.32171,0.32412,0.3266,0.32907,0.33154,0.33402,0.3365,0.33903,0.34156,0.34409,0.34662,0.34915,0.35168,0.35421,0.35674,0.35927,0.36181,0.36429,0.36677,0.36924,0.37171,0.37419,0.37668,0.37919,0.3817,0.38422,0.38673,0.38925,0.3918,0.39435,0.3969,0.39945,0.40199,0.40441,0.40682,0.40924,0.41165,0.41407,0.4163,0.41851,0.42071,0.42292,0.42512,0.42728,0.42941,0.43153,0.43366,0.43579,0.43793,0.4401,0.44227,0.44443,0.4466,0.4488,0.45112,0.45344,0.45576,0.45808,0.4604,0.46299,0.46558,0.46817,0.47075,0.47334,0.47614,0.479,0.48185,0.48471,0.48757,0.49044,0.49331,0.49619,0.49906,0.50194,0.50482,0.50772,0.51061,0.51351,0.5164,0.51931,0.52226,0.52521,0.52816,0.53112,0.53407,0.53722,0.54038,0.54354,0.54671,0.54987,0.55309,0.55633,0.55957,0.56281,0.56605,0.56923,0.57236,0.57548,0.57861,0.58173,0.58485,0.58793,0.59102,0.59411,0.59719,0.6003,0.60367,0.60705,0.61042,0.6138,0.61717,0.62087,0.62463,0.62838,0.63214,0.6359,0.63979,0.64376,0.64773,0.6517,0.65566,0.65969,0.66379,0.66789,0.672,0.6761,0.68018,0.68415,0.68811,0.69208,0.69605,0.70002,0.70395,0.70788,0.71181,0.71574,0.71967,0.72371,0.72777,0.73184,0.7359,0.73997,0.74407,0.74821,0.75236,0.7565,0.76064,0.76476,0.76883,0.77291,0.77701,0.78111,0.78521,0.78925,0.79331,0.79739,0.8015,0.80563,0.80979,0.81398,0.8182,0.82247,0.82676,0.83105,0.83538,0.83976,0.84418,0.8486,0.85303,0.85749,0.86197,0.86647,0.87081,0.87517,0.87953,0.8839,0.88811,0.89219,0.89627,0.90035,0.90436,0.90806,0.91174,0.91542,0.91907,0.92253,0.92589,0.92922,0.93254,0.9358,0.93882,0.94181,0.94479,0.94775,0.95056,0.9532,0.95582,0.95843,0.96104,0.96342,0.96568,0.96794,0.97022,0.97252,0.97456,0.97658,0.97848,0.98034,0.9822,0.98392,0.98564,0.98736,0.98908,0.9908,0.99264,0.99448,0.99632,0.99816,1.0],[0.0,0.00228,0.00456,0.00684,0.00912,0.0114,0.01336,0.01532,0.01728,0.01924,0.0212,0.0231,0.025,0.02688,0.02864,0.03038,0.03217,0.03396,0.03572,0.03748,0.03922,0.04097,0.04284,0.0447,0.04656,0.04841,0.05027,0.0522,0.05427,0.05635,0.05843,0.06052,0.06262,0.06484,0.06715,0.06947,0.0718,0.07415,0.07651,0.07903,0.08158,0.08414,0.08671,0.08929,0.09199,0.09481,0.09764,0.10048,0.10334,0.10624,0.10932,0.1124,0.1155,0.11861,0.12174,0.12499,0.12825,0.13153,0.13481,0.13811,0.14149,0.14489,0.1483,0.15172,0.15515,0.1587,0.16227,0.16584,0.16943,0.17303,0.17673,0.18045,0.18418,0.18791,0.19165,0.19543,0.19921,0.20299,0.20679,0.21057,0.21426,0.21795,0.22165,0.22536,0.22899,0.23253,0.23607,0.23961,0.24314,0.24655,0.24988,0.25321,0.25653,0.25986,0.2631,0.26633,0.26955,0.27277,0.276,0.27925,0.28249,0.28574,0.28898,0.29226,0.29561,0.29896,0.30231,0.30566,0.3091,0.31262,0.31613,0.31965,0.32317,0.32677,0.33039,0.33401,0.33763,0.34125,0.34496,0.34866,0.35237,0.35608,0.35976,0.36339,0.36701,0.37063,0.37425,0.37779,0.38123,0.38466,0.38809,0.39153,0.39478,0.39794,0.4011,0.40426,0.40743,0.41046,0.41347,0.41649,0.4195,0.42251,0.42549,0.42846,0.43143,0.43441,0.43742,0.44052,0.44362,0.44672,0.44981,0.45306,0.45643,0.4598,0.46318,0.46655,0.47013,0.47377,0.47741,0.48106,0.4847,0.48847,0.49224,0.49601,0.49977,0.50357,0.50744,0.51131,0.51519,0.51906,0.52296,0.5269,0.53083,0.53477,0.5387,0.54257,0.5464,0.55023,0.55406,0.5579,0.56169,0.56548,0.56927,0.57306,0.57685,0.58064,0.58443,0.58822,0.59201,0.5958,0.59959,0.60337,0.60716,0.61095,0.61474,0.61853,0.62232,0.62611,0.6299,0.63374,0.63759,0.64145,0.6453,0.64915,0.65304,0.65694,0.66083,0.66473,0.66861,0.67244,0.67627,0.6801,0.68393,0.68774,0.69153,0.69532,0.69911,0.7029,0.70665,0.71038,0.7141,0.71783,0.72156,0.72524,0.72893,0.73261,0.7363,0.73998,0.7436,0.74722,0.75084,0.75446,0.75807,0.76165,0.76523,0.76881,0.77239,0.77601,0.77965,0.78329,0.78692,0.79054,0.79426,0.79799,0.80172,0.80544,0.80915,0.81285,0.81654,0.82023,0.82391,0.82758,0.83128,0.83497,0.83865,0.84232,0.84599,0.84972,0.85344,0.85715,0.86085,0.86453,0.86821,0.87187,0.87552,0.87915,0.88277,0.88626,0.88974,0.89321,0.89666,0.90009,0.90333,0.9065,0.90967,0.91282,0.91595,0.9189,0.92167,0.92442,0.92717,0.92989,0.93259,0.93497,0.93733,0.93968,0.94202,0.94435,0.94652,0.94846,0.95039,0.95232,0.95424,0.95615,0.95788,0.95952,0.96115,0.96278,0.96442,0.96606,0.96753,0.96897,0.97043,0.9719,0.97338,0.97487,0.97631,0.97778,0.97934,0.98092,0.9825,0.98414,0.98578,0.98742,0.98906,0.9907,0.99256,0.99442,0.99628,0.99814,1.0],[0,0.00238,0.00476,0.00714,0.00952,0.0119,0.01404,0.01618,0.01832,0.02046,0.0226,0.0247,0.0268,0.02912,0.03227,0.03542,0.03853,0.04157,0.04457,0.04761,0.05061,0.05357,0.05653,0.05953,0.06249,0.06542,0.0684,0.07144,0.07446,0.07747,0.08048,0.08356,0.08662,0.08967,0.09271,0.09581,0.09892,0.10202,0.10511,0.10817,0.11123,0.11428,0.11731,0.12031,0.12329,0.12625,0.12918,0.13208,0.13493,0.13774,0.14051,0.14325,0.14596,0.14863,0.15128,0.15389,0.15648,0.15906,0.16161,0.16413,0.16664,0.16914,0.17161,0.17408,0.17651,0.17893,0.18134,0.18374,0.18613,0.1885,0.19083,0.19317,0.19551,0.19785,0.20017,0.20247,0.20475,0.20703,0.20931,0.21159,0.21386,0.21613,0.21839,0.22066,0.22292,0.22518,0.22739,0.2296,0.2318,0.23402,0.23622,0.23843,0.24061,0.2428,0.245,0.24718,0.24938,0.25154,0.25372,0.25589,0.25806,0.26024,0.26241,0.26458,0.26676,0.26892,0.2711,0.27328,0.27546,0.27766,0.27984,0.28204,0.28423,0.28642,0.28861,0.2908,0.29299,0.29519,0.29737,0.29957,0.30176,0.30394,0.30614,0.30832,0.31052,0.31271,0.3149,0.31709,0.31928,0.32148,0.32368,0.3259,0.3281,0.33031,0.33252,0.33476,0.337,0.33925,0.3415,0.34374,0.34603,0.34838,0.35073,0.35309,0.35544,0.35781,0.36026,0.36274,0.36522,0.3677,0.37019,0.37273,0.37533,0.37794,0.38055,0.38316,0.38579,0.38846,0.39116,0.39387,0.39657,0.39927,0.402,0.40478,0.40755,0.41033,0.4131,0.41589,0.41869,0.42152,0.42436,0.42719,0.43002,0.43288,0.43578,0.43869,0.44159,0.44449,0.44741,0.4504,0.45341,0.45643,0.45944,0.46246,0.46552,0.46866,0.4718,0.47495,0.47808,0.48123,0.48436,0.48751,0.49065,0.49378,0.49693,0.50005,0.50318,0.50629,0.50942,0.51255,0.51566,0.51869,0.52172,0.52475,0.52778,0.53081,0.53381,0.53679,0.53977,0.54274,0.54571,0.5487,0.55168,0.55468,0.55768,0.56067,0.56366,0.56669,0.56974,0.57279,0.57584,0.57889,0.58196,0.58507,0.58819,0.59131,0.59443,0.59755,0.60076,0.60401,0.60726,0.61051,0.61376,0.61706,0.62043,0.62383,0.62723,0.63062,0.63403,0.63755,0.64115,0.64474,0.64834,0.65194,0.65567,0.65958,0.66354,0.6675,0.67147,0.67547,0.67961,0.68387,0.68812,0.69237,0.69663,0.70095,0.70538,0.70984,0.7143,0.71878,0.72328,0.72787,0.73251,0.73717,0.74186,0.74659,0.75144,0.75648,0.76154,0.76665,0.7718,0.77702,0.78236,0.78774,0.79318,0.79868,0.80419,0.80967,0.81519,0.82077,0.82639,0.83196,0.83754,0.84316,0.8488,0.85438,0.85969,0.86504,0.87041,0.8758,0.88079,0.88573,0.89071,0.89571,0.90048,0.9051,0.90976,0.91445,0.919,0.92341,0.92786,0.93236,0.93681,0.94121,0.94567,0.9502,0.9544,0.95847,0.96212,0.96528,0.96843,0.97159,0.97475,0.9779,0.98106,0.98422,0.98737,0.99053,0.99369,0.99684,1],[0,0.00456,0.00912,0.01369,0.01825,0.02281,0.02737,0.03193,0.0365,0.04106,0.04562,0.05018,0.05474,0.05884,0.06033,0.06184,0.06336,0.06491,0.06658,0.06831,0.07006,0.07183,0.07361,0.0754,0.07725,0.0792,0.08119,0.0832,0.08523,0.08727,0.08933,0.0915,0.09373,0.09597,0.09823,0.1005,0.10279,0.10514,0.10754,0.10995,0.11237,0.11481,0.11729,0.11982,0.12242,0.12504,0.12767,0.13031,0.13298,0.13575,0.13855,0.14136,0.14419,0.14704,0.14995,0.15297,0.15601,0.15907,0.16215,0.16526,0.16844,0.17165,0.17489,0.17814,0.18142,0.18474,0.18809,0.19146,0.19486,0.19829,0.20172,0.20517,0.20865,0.21214,0.21565,0.21919,0.22274,0.2263,0.22989,0.23346,0.23703,0.24061,0.2442,0.2478,0.2514,0.255,0.25862,0.26224,0.26585,0.26945,0.27305,0.27665,0.28024,0.28382,0.28737,0.29092,0.29448,0.29803,0.30157,0.3051,0.30863,0.31216,0.31567,0.31914,0.32261,0.32608,0.32955,0.33299,0.33644,0.33989,0.34333,0.34677,0.3502,0.35362,0.35704,0.36046,0.36388,0.36731,0.37073,0.37416,0.37759,0.38105,0.38451,0.38798,0.39144,0.39492,0.39841,0.40189,0.40538,0.40887,0.41238,0.41589,0.4194,0.42291,0.42642,0.42996,0.43349,0.43702,0.44055,0.44409,0.44765,0.4512,0.45475,0.45831,0.46184,0.46537,0.46891,0.47244,0.47596,0.47947,0.48298,0.48649,0.49,0.4935,0.49698,0.50047,0.50396,0.50744,0.51091,0.51438,0.51784,0.52131,0.52479,0.52828,0.53177,0.53525,0.53873,0.54221,0.54568,0.54914,0.5526,0.55606,0.55951,0.56295,0.56639,0.56984,0.57329,0.57673,0.58017,0.58362,0.58706,0.59051,0.59396,0.5974,0.60085,0.60429,0.60773,0.61118,0.61463,0.61808,0.62157,0.62506,0.62854,0.63203,0.63555,0.63907,0.64261,0.64614,0.64969,0.65329,0.6569,0.66052,0.66413,0.66776,0.67142,0.67507,0.67871,0.68234,0.68594,0.68952,0.69309,0.69664,0.70016,0.70361,0.70704,0.71045,0.71384,0.71718,0.72046,0.7237,0.72691,0.73009,0.73324,0.73635,0.73943,0.74249,0.74553,0.74854,0.75153,0.75449,0.75744,0.76037,0.76328,0.76612,0.76892,0.77172,0.77449,0.77725,0.77998,0.78261,0.78522,0.78782,0.7904,0.79296,0.79545,0.79786,0.80025,0.80263,0.80499,0.80734,0.80961,0.81182,0.81401,0.81618,0.81835,0.82049,0.82259,0.82461,0.82662,0.82862,0.8306,0.83255,0.83449,0.83639,0.83826,0.84011,0.84195,0.84377,0.84557,0.84737,0.84917,0.85097,0.85273,0.85449,0.85622,0.85792,0.85964,0.8614,0.86314,0.86487,0.86658,0.86826,0.86992,0.87156,0.87323,0.87496,0.8767,0.87843,0.88012,0.8818,0.88345,0.88508,0.88669,0.88836,0.89011,0.89189,0.89366,0.89541,0.89714,0.89886,0.90058,0.90228,0.90398,0.90581,0.90783,0.9099,0.91198,0.91411,0.91784,0.92202,0.9262,0.93208,0.93796,0.94384,0.94972,0.9556,0.96448,0.97336,0.98224,0.99112,1]];
+// Το φιλμ είναι ένα, κομμένο σε αρχεία που επικαλύπτονται. Τα κοινά καρέ είναι ίδια και στα δύο αρχεία, ώστε η αλλαγή αρχείου να μη φαίνεται.
+const S=[0,205,677,1013,1409,1683]; // το καρέ του φιλμ σε κάθε στάση
+const SEGS={2160:[[0,220],[190,690],[650,1030],[980,1430],[1380,1683]],1440:[[0,220],[180,700],[650,1030],[980,1430],[1380,1683]],1080:[[0,220],[180,700],[650,1030],[980,1430],[1380,1683]],720:[[0,220],[180,700],[650,1030],[980,1430],[1380,1683]]},SEG=SEGS[size]; // [πρώτο καρέ, τέλος) κάθε αρχείου media/roll-<ανάλυση>-<αριθμός>.mp4
+const UP=SEG.slice(1).map((s,i)=>{const st=S.find(x=>x>s[0]&&x<SEG[i][1]);return st?st-3:Math.round((s[0]+SEG[i][1])/2)+3}); // το καρέ όπου η προβολή περνά στο επόμενο αρχείο· προς τα πίσω, 6 καρέ νωρίτερα
+const segs=SEG.map(([b,e],i)=>{const v=document.createElement('video');Object.assign(v,{muted:true,playsInline:true,preload:'auto',tabIndex:-1});v.setAttribute('playsinline','');v.setAttribute('muted','');v.setAttribute('aria-hidden','true');stage.prepend(v);const s={i,b,e,v,at:b,rq:-1,state:0,pk:b};v.addEventListener('seeked',()=>{s.at=Math.floor(v.currentTime*60+.01)+b;step()});return s});
+// Αναμονή στην αρχή: όλα τα κομμάτια κατεβαίνουν πριν ξεκλειδώσει το σκρολ. Η ανάλυση προσαρμόζεται στη σύνδεση, ώστε η αναμονή να μένει λογική.
+const MB={2160:81.3,1440:60.9,1080:40.4,720:13.3}; // σύνολο των πέντε αρχείων· αλλάζει μαζί με το φιλμ
+let tier=false,got=0,gate=root.classList.contains('gate')&&on;
+function fit(bps){tier=true;const a=[2160,1440,1080,720];let k=a.indexOf(size);while(k<3&&MB[a[k]]*1e6/bps>(k<2?30:45))k++;if(a[k]===size)return false;
+ size=a[k];SEGS[size].forEach(([b,e],i)=>Object.assign(segs[i],{b,e,at:b,pk:b}));return true}
+function fill(){if(!gate)return;const all=segs.every(s=>s.state>1),k=all?1:Math.min(.99,got/MB[size]/1e6);root.style.setProperty('--g',k.toFixed(3));
+ const n=Math.round(k*100),e=$('pct');e.textContent=`Το καράβι παίρνει μελάνι, ${n}%`;e.setAttribute('aria-valuenow',n);if(all)setTimeout(free,750)}
+function free(){if(!gate)return;gate=false;root.classList.remove('lock');root.classList.add('open');$('now').hidden=true;setTimeout(()=>{root.classList.remove('gate','open');root.style.removeProperty('--g')},1900);kick()}
+function next(){while(on&&busy<(tier?3:1)){const nx=[0,1,-1,2,3,4,5,6,7,-2,-3,-4,-5,-6,-7].map(d=>segs[cs+d]).find(s=>s&&s.state===0);if(!nx)break;load(nx)}}
+let cs=0,sh=-1; // το αρχείο που αντιστοιχεί στη θέση, και το αρχείο που φαίνεται
+const step=()=>{if(raf){cancelAnimationFrame(raf);raf=0}frame()}; // μόλις φτάσει μια εικόνα ζητείται αμέσως η επόμενη, χωρίς αναμονή ως την επόμενη ανανέωση της οθόνης
+const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),bar=()=>document.querySelector('header').offsetHeight;
+const lerp=(t,w)=>{const k=clamp(Math.floor(w),0,N-2);return t[k]+(t[k+1]-t[k])*clamp(w-k)};
+function pos(u){for(let k=0;k<N;k++){const a=A[k],h=H[k],t=T[k]||1;if(u<=a+h)return k+(clamp((u-a)/h)*2-1)*D;if(u<a+h+t)return k+D+(u-a-h)/t*(1-2*D)}return N-1+D}
+const prog=()=>{const r=track.getBoundingClientRect();return clamp((bar()-r.top)/(r.height-stage.offsetHeight))};
+const want=()=>pos(prog()*U),legOf=w=>clamp(Math.floor(w),0,N-2),fr=(w,k)=>{const t=W[k],x=clamp(w-k)*(t.length-1),j=Math.min(Math.floor(x),t.length-2);return t[j]+(t[j+1]-t[j])*(x-j)};
+const fOf=w=>{const k=legOf(w);return Math.min(S[N-1]-2,Math.floor(S[k]+fr(w,k)*(S[k+1]-S[k])))}; // το καρέ του φιλμ για μια θέση του scroll
+const seek=(s,f)=>{const t=clamp(f,s.b,s.e-1);if(t!==s.rq&&!s.v.seeking){s.rq=t;s.v.currentTime=(t-s.b+.5)/60}};
+async function load(s,again){
+ if(!again)busy++;s.state=1;let n=0,redo=false;
+ try{
+  const ac=new AbortController(),r=await fetch(`media/r${s.i==2||s.i==3?4:3}/roll-${size}-${s.i}.mp4`,{signal:ac.signal});if(!r.ok)throw 0;
+  const rd=r.body.getReader(),parts=[],t0=performance.now();let nw=0,dw=0,sp=0; // ταχύτητα σύνδεσης: το καλύτερο μισό δευτερόλεπτο, γιατί στην αρχή κατεβαίνουν μαζί και οι εικόνες
+  for(;;){const{done,value}=await rd.read(),dt=performance.now()-t0;if(!done){parts.push(value);n+=value.length;got+=value.length;if(dt-dw>500){sp=Math.max(sp,(n-nw)/(dt-dw));dw=dt;nw=n}}
+   if(!tier&&(done||dt>2500)&&fit(Math.max(sp,n/Math.max(dt,50))*1e3)){got-=n;ac.abort();redo=true;break}
+   if(done)break;fill();if(!gate&&cs===s.i)ld.textContent=`Φορτώνει το φιλμ, ${(n/1e6).toFixed(1)} MB`}
+  if(redo){load(s,true);return}
+  const v=s.v;v.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
+  await new Promise((y,no)=>{v.onloadeddata=y;v.onerror=no;v.load()});
+  try{await v.play();v.pause()}catch{}
+  await new Promise(y=>{v.addEventListener('seeked',y,{once:true});s.rq=clamp(fOf(cw??want()),s.b,s.e-1);v.currentTime=(s.rq-s.b+.5)/60});
+  s.state=2;if(cs===s.i)ld.textContent='';
+ }catch{if(!again){got-=n;await new Promise(y=>setTimeout(y,900));load(s,true);return}
+  s.state=3;tier=true;ld.textContent='Ένα κομμάτι του φιλμ δεν φόρτωσε. Βλέπετε τις εικόνες.'}
+ busy--;fill();next();kick();
+}
+function frame(){
+ raf=0;if(!on){cw=null;cv=0;return}
+ // Μία εξομάλυνση για όλο το φιλμ, με αδράνεια: η ταχύτητα αλλάζει σταδιακά, χωρίς τίναγμα σε κάθε βήμα της ροδέλας.
+ const now=performance.now(),dt=tp?Math.min(50,now-tp):16,OM=.014;tp=now;const g=want();
+ if(cw==null||Math.abs(g-cw)>1.1){cw=g;cv=0}
+ else{const x=cw-g,q=(cv+OM*x)*dt,ex=Math.exp(-OM*dt);cv=(cv-OM*q)*ex;cw=g+(x+q)*ex;if(Math.abs(cw-g)<2e-4&&Math.abs(cv)<2e-6){cw=g;cv=0}}
+ const w=cw,i=Math.round(w),f=fOf(w),far=s=>Math.abs(s.at-f);let more=w!==g;
+ while(cs<segs.length-1&&f>=UP[cs])cs++;while(cs>0&&f<UP[cs-1]-6)cs--;
+ const c=segs[cs];let p=segs[sh];
+ // Το αρχείο που φαίνεται και το αρχείο της θέσης ακολουθούν το scroll. Κάθε άλλο περιμένει στο καρέ όπου το φιλμ περνά σε αυτό, ώστε να αποκωδικοποιείται ένα αρχείο κάθε φορά.
+ for(const s of segs)if(s.state===2){s.pk=s.i>cs?UP[s.i-1]:s.i<cs?UP[s.i]-7:f;seek(s,s===c||s===p?f:s.pk)}
+ // Το αρχείο της θέσης φαίνεται μόλις δείχνει καρέ τουλάχιστον τόσο κοντινό όσο το προηγούμενο. Ως τότε μένει το προηγούμενο στο τελευταίο του καρέ, όχι η φωτογραφία.
+ if(c.state===2&&(p&&p!==c?far(c)<=far(p):p===c||far(c)<=12))sh=cs;
+ else if(p&&(S[i]<p.b||S[i]>p.e)&&(f<p.b-200||f>=p.e+200))sh=-1;
+ p=segs[sh];
+ const ok=sh===cs&&far(c)<=150,near=Math.abs(w-i)<(ok?.12:.5);
+ secs.forEach((s,k)=>s.classList.toggle('on',near&&k===i));
+ stage.style.setProperty('--p',lerp(PX,w)+'%');
+ for(const s of segs){const q=s.v.classList;q.toggle('show',s===p);q.toggle('pre',!!p&&s!==p&&s.state===2&&Math.abs(s.i-sh)===1&&Math.abs(s.pk-f)<90)}
+ if(c.state===2&&(c.v.seeking||c.rq!==clamp(f,c.b,c.e-1)||sh!==cs)||p&&p!==c&&p.v.seeking)more=true;
+ next();
+ if(more)kick();
+}
+function kick(){if(!raf)raf=requestAnimationFrame(frame)}
+// Μενού: σε ποιο μέρος της σελίδας βρίσκεται ο επισκέπτης.
+function mark(){
+ const y=innerHeight*.5,over=i=>$(i).getBoundingClientRect().top<y,h=over('ergasia')||scrollY>0&&scrollY+innerHeight>root.scrollHeight-4?'#ergasia':over('erga')?'#erga':over('s5')&&(!on||want()>N-1.5)?'#s5':'';
+ menu.forEach(l=>l.hash===h?l.setAttribute('aria-current','true'):l.removeAttribute('aria-current'));
+ const r=track.getBoundingClientRect();
+ root.classList.toggle('past',r.bottom<y);
+}
+function go(i){if(!on){secs[i].scrollIntoView();return}
+ const r=track.getBoundingClientRect(),u=A[i]+H[i]*.5;
+ scrollTo(0,scrollY+r.top-bar()+u/U*(r.height-stage.offsetHeight))}
+function set(x,i){on=x;root.classList.toggle('film',x);root.classList.toggle('still',!x);
+ $('motion').textContent='Κίνηση: '+(x?'ναι':'όχι');$('motion').setAttribute('aria-pressed',x);if(!x)free();
+ if(i!=null){go(i);requestAnimationFrame(()=>go(i))}kick()}
+links.forEach(a=>a.onclick=e=>{e.preventDefault();go(+a.hash.slice(2))});
+$('motion').onclick=()=>{const i=on?Math.round(want()):Math.max(0,secs.findLastIndex(s=>s.getBoundingClientRect().top<innerHeight*.4));set(!on,i);try{localStorage.setItem('film',on?'1':'0')}catch{}};
+// Πώς φτιάχτηκε: το πάτημα ρίχνει το μελάνι. Το ίδιο βίντεο γυρίζει πίσω όταν κλείνει.
+const deep=$('deep'),sum=deep.firstElementChild,art=$('ergasia'),pv=$('pour'),hv=$('hand');let ready=0,ra=0,ht=0,wt=0,asked=0;
+new IntersectionObserver((e,o)=>{if(!e.some(x=>x.isIntersecting)||asked||navigator.connection?.saveData)return;asked=1;o.disconnect();
+ fetch(`media/sea-${size>1080?1440:1080}.mp4`).then(r=>r.ok?r.blob():Promise.reject()).then(b=>{pv.onloadeddata=()=>{ready=1;if(deep.open)pv.currentTime=pv.duration;art.classList.add('ready')};pv.src=URL.createObjectURL(b);pv.load();hv.preload='auto';hv.src='media/hand.mp4'}).catch(()=>{})},{rootMargin:'1200px'}).observe(art);
+function back(ms){cancelAnimationFrame(ra);pv.pause();const a=pv.currentTime,t0=performance.now();
+ (function f(n){const k=clamp((n-t0)/ms);if(!pv.seeking||k===1)pv.currentTime=a*(1-k)**1.4;if(k<1)ra=requestAnimationFrame(f)})(t0)}
+// Οι λέξεις κατακάθονται με τη σειρά που τις βρίσκει το μελάνι, από δεξιά προς τα αριστερά.
+const intro=$('intro'),plain=intro.innerHTML;
+function words(){clearTimeout(wt);intro.innerHTML=plain;const L=[];
+ for(const p of intro.children){const w=p.textContent.split(/\s+/).filter(Boolean);p.textContent='';w.forEach(x=>{const e=document.createElement('span');e.className='w';e.textContent=x;p.append(e,' ');L.push(e)})}
+ const b=intro.getBoundingClientRect();L.map(e=>[e,e.offsetLeft,e.offsetTop]).forEach(([e,x,y],n)=>{e.style.setProperty('--i',n%3?'#7f97ff':'#ff8d74');e.style.animationDelay=((e.parentNode.className?2.9:3.7)+1.25*(1-x/b.width)**1.2+.45*(y-intro.offsetTop)/b.height).toFixed(2)+'s'});
+ wt=setTimeout(()=>{intro.innerHTML=plain},7000)}
+function write(){art.classList.add('write');hv.pause();hv.currentTime=0;ht=setTimeout(()=>hv.play().catch(()=>art.classList.remove('write')),1150)}
+function shut(){clearTimeout(ht);hv.pause();art.classList.remove('write');clearTimeout(wt);intro.innerHTML=plain;if(on&&ready)back(900);else if(ready)pv.currentTime=0}
+let by=0;sum.addEventListener('click',()=>{by=1});
+deep.addEventListener('toggle',()=>{const o=deep.open;art.classList.toggle('open',o);
+ if(!o)shut();else if(by&&on&&ready){cancelAnimationFrame(ra);pv.play().catch(()=>{});words();write()}else{cancelAnimationFrame(ra);if(ready)pv.currentTime=pv.duration}
+ by=0;mark()});
+$('dipla').onclick=()=>{deep.open=false;sum.focus({preventScroll:true});art.scrollIntoView()};
+const reveal=h=>{const t=h.length>1&&$(h.slice(1)),d=t&&t.closest('details');if(d&&!d.open){d.open=true;art.classList.add('open');return t}};
+document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]');if(a)reveal(a.hash)},true);
+addEventListener('scroll',()=>{mark();kick()},{passive:true});addEventListener('resize',()=>{mark();kick()});
+if(!gate)root.classList.remove('gate');
+else{
+ try{history.scrollRestoration='manual'}catch{}
+ scrollTo(0,0);root.classList.add('lock');
+ // Το φως ανοίγει γύρω από το καράβι, όπου κι αν πέφτει στην οθόνη.
+ const spot=()=>{const m=secs[0].querySelector('img'),w=m.clientWidth,h=m.clientHeight,q=Math.max(w/16,h/9),p=lerp(PX,0)/100;stage.style.setProperty('--bx',(w-q*16)*p+q*16*.645+'px');stage.style.setProperty('--by',(h-q*9)/2+q*9*.3+'px')};
+ requestAnimationFrame(spot);addEventListener('resize',spot);
+ document.addEventListener('click',e=>{if(e.target.closest?.('header a,.stage a,#now'))free()},true);
+ setTimeout(()=>{if(gate)$('now').hidden=false},20000);
+}
+set(on);mark();reveal(location.hash)?.scrollIntoView();
+}
+</script></body></html>
