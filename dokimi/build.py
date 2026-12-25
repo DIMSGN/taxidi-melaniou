@@ -54,4 +54,24 @@ else:
     r('<style>\n','<meta name="robots" content="noindex">\n<style>\n')
     # δοκιμή: σε κοντές οθόνες κινητού (π.χ. μέσα από το Messenger) το φιλμ πιάνει 58% του ύψους αντί για 46%
     r('</style></head>','@media(max-width:820px) and (max-height:700px){.down{--k:.58}.film .stage img,.stage video{height:58%}.film .txt{top:58%;padding-top:10px}#s5 h2{font-size:24px}#s5 .txt p{margin-top:.25em}}\n</style></head>')
+    # δοκιμή για κινητό: ?m=1 το φιλμ σε όλη την οθόνη (κόβει τα πλάγια), ?m=2 το φιλμ πάνω και ο καθρέφτης του να κινείται από κάτω
+    r('</style></head>',"""@media(max-width:820px){
+.m1 .film .stage img,.m1 .stage video{height:100%}.m1 .film .txt{top:auto;bottom:0;padding:70px max(4vw,16px) 64px;background:linear-gradient(#0000,#000b 70px)}.m1 .under,.m2 .under{display:none!important}
+.m1.gate .film .txt{background:none}
+#mir{display:none}.m2 #mir{display:block;position:absolute;left:0;right:0;bottom:0;z-index:2;width:100%;pointer-events:none;opacity:.86;mask:linear-gradient(#000 0,#0009 40%,#0000 78%);-webkit-mask:linear-gradient(#000 0,#0009 40%,#0000 78%)}
+.m2 .film .txt{z-index:4}}
+</style></head>""")
+    r('<span class="load" id="ld" role="status"></span></div></main>','<canvas id="mir" aria-hidden="true"></canvas><span class="load" id="ld" role="status"></span></div></main>')
+    r('</body>',"""<script>
+// δοκιμή για κινητό: τρόπος προβολής από το ?m=
+{const m=new URLSearchParams(location.search).get('m'),R=document.documentElement;if(m==='1'||m==='2')R.classList.add('m'+m);
+ if(m==='2'&&matchMedia('(max-width:820px)').matches){const st=document.getElementById('stage'),c=document.getElementById('mir'),x=c.getContext('2d');let key='';
+  // Κάτω από το φιλμ ζωγραφίζεται το ίδιο καρέ ανάποδα, σαν να συνεχίζει το νερό προς τα κάτω. Ξαναζωγραφίζεται μόνο όταν αλλάζει το καρέ.
+  const draw=()=>{requestAnimationFrame(draw);const v=st.querySelector('video.pv.show')||st.querySelector('video.show')||st.querySelector('video.pre'),im=st.querySelector('section.on img'),el=v&&v.readyState>1?v:im;if(!el)return;
+   const vw=el.videoWidth||el.naturalWidth,vh=el.videoHeight||el.naturalHeight;if(!vw)return;const b=(v||im).getBoundingClientRect(),W=st.clientWidth,h1=b.height,h2=st.clientHeight-h1;if(h2<8)return;
+   const k=(el===v?v.currentTime+v.src.slice(-8):el.currentSrc)+W+h2;if(k===key)return;key=k;
+   const d=Math.min(devicePixelRatio,2);if(c.width!==Math.round(W*d)||c.height!==Math.round(h2*d)){c.width=Math.round(W*d);c.height=Math.round(h2*d);c.style.height=h2+'px'}
+   const q=Math.max(W/vw,h1/vh),p=parseFloat(getComputedStyle(el).objectPosition)/100||.72,sw=W/q,sh=Math.min(vh,h2/q),sx=(vw-sw)*p,sy=vh-(vh-h1/q)/2-sh;
+   x.setTransform(1,0,0,-1,0,c.height);x.drawImage(el,sx,sy,sw,sh,0,c.height-sh*q*d,c.width,sh*q*d)};draw()}}
+</script></body>""")
     open('dokimi/index.html','w',encoding='utf8').write(s)
